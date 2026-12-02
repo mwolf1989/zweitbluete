@@ -18,6 +18,9 @@ import {
   encodeLight,
   encodeNutrientCalibration,
   firmwareAtLeast,
+  firmwareOutdated,
+  supportsFactoryNutrientCalibration,
+  supportsUserNutrientCalibration,
   encodeSensorBar,
   isLightOnAt,
   lightEndMinuteOfDay,
@@ -135,6 +138,23 @@ test('firmware version comparison', () => {
   assert.equal(firmwareAtLeast('1.6.0', 1, 6), true);
   assert.equal(firmwareAtLeast('1.5.9', 1, 6), false);
   assert.equal(firmwareAtLeast('2.0.0', 1, 6), true);
+});
+
+test('firmware before 1.10 is flagged as outdated', () => {
+  assert.equal(firmwareOutdated('1.10.0'), false);
+  assert.equal(firmwareOutdated('1.11.0'), false);
+  assert.equal(firmwareOutdated('2.0.0'), false);
+  assert.equal(firmwareOutdated('1.9.3'), true);
+  assert.equal(firmwareOutdated('1.1.0'), true);
+  assert.equal(firmwareOutdated(''), false);
+  assert.equal(firmwareOutdated('unknown'), false);
+});
+
+test('nutrient calibrations follow the firmware version', () => {
+  assert.equal(supportsFactoryNutrientCalibration('1.1.0'), false);
+  assert.equal(supportsFactoryNutrientCalibration('1.2.0'), true);
+  assert.equal(supportsUserNutrientCalibration('1.5.0'), false);
+  assert.equal(supportsUserNutrientCalibration('1.6.0'), true);
 });
 
 test('device time is local wall time as epoch', () => {

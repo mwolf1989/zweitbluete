@@ -25,6 +25,7 @@ import {
   encodeGardenInfo,
   encodeLight,
   encodeNutrientCalibration,
+  supportsUserNutrientCalibration,
   encodeSensorBar,
   FILL_CALIBRATION_RUNNING,
   FILL_CALIBRATION_START,
@@ -164,7 +165,12 @@ export function useGarden() {
           return;
         }
         nutrientCalibrating.current = false;
-        // A new factory calibration makes an older user calibration meaningless.
+        // A new factory calibration makes an older user calibration
+        // meaningless. Firmware before 1.6 has no user calibration to reset.
+        if (!supportsUserNutrientCalibration(garden.firmware)) {
+          setNutrientCalibration('done');
+          return;
+        }
         link.write(CHARACTERISTIC.userNutrientCalibration, USER_NUTRIENT_RESET).then(
           () => setNutrientCalibration('done'),
           (resetError) => {

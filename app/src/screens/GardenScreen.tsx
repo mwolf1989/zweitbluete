@@ -26,10 +26,13 @@ import {
   lightEndMinuteOfDay,
   LightSchedule,
   MINUTES_PER_DAY,
+  firmwareOutdated,
+  LATEST_FIRMWARE,
   REFERENCE_SOLUTION_EC,
   SensorBar,
   sensorBarOf,
   SNOOZE_SECONDS,
+  supportsFactoryNutrientCalibration,
   waterDistanceMm,
 } from '../protocol';
 import { Theme, useTheme } from '../theme';
@@ -53,6 +56,7 @@ type Props = {
 };
 
 const START_STEP_MINUTES = 15;
+const FIRMWARE_ISSUE_URL = 'https://github.com/mwolf1989/zweitbluete/issues';
 const DURATION_STEP_MINUTES = 30;
 const INTENSITY_STEP_PERCENT = 10;
 
@@ -236,6 +240,22 @@ export function GardenScreen({
       </View>
 
       {error ? <Text style={[styles.error, { color: theme.danger }]}>{error}</Text> : null}
+
+      {firmwareOutdated(garden.firmware) ? (
+        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <Text style={[styles.cardTitle, { color: theme.text }]}>{t('firmware_outdated')}</Text>
+          <Text style={[styles.note, { color: theme.muted }]}>
+            {t('firmware_outdated_note', { version: garden.firmware, latest: LATEST_FIRMWARE })}
+          </Text>
+          <View style={styles.centered}>
+            <TextButton
+              theme={theme}
+              label={t('firmware_outdated_report')}
+              onPress={() => Linking.openURL(FIRMWARE_ISSUE_URL)}
+            />
+          </View>
+        </View>
+      ) : null}
 
       {sensorBarMissing ? (
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -433,13 +453,19 @@ export function GardenScreen({
                 {t(`nutrient_calibration_${nutrientCalibration}`)}
               </Text>
             )}
-            <View style={styles.centered}>
-              <TextButton
-                theme={theme}
-                label={t('calibrate_nutrient')}
-                onPress={confirmNutrientCalibration}
-              />
-            </View>
+            {supportsFactoryNutrientCalibration(garden.firmware) ? (
+              <View style={styles.centered}>
+                <TextButton
+                  theme={theme}
+                  label={t('calibrate_nutrient')}
+                  onPress={confirmNutrientCalibration}
+                />
+              </View>
+            ) : (
+              <Text style={[styles.note, { color: theme.muted }]}>
+                {t('calibrate_nutrient_unsupported')}
+              </Text>
+            )}
           </>
         ) : null}
 

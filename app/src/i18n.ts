@@ -80,6 +80,12 @@ const de = {
   calibration_done: 'Kalibrierung abgeschlossen. Der Wasserstand sollte jetzt bei etwa 100 % liegen.',
   calibration_failed: 'Die Kalibrierung hat nicht geantwortet. Bitte versuch es noch einmal.',
   calibrate_nutrient: 'Nährstoffsensor kalibrieren',
+  calibrate_nutrient_unsupported:
+    'Kalibrieren geht mit dieser Firmware nicht, erst ab Version 1.2.',
+  firmware_outdated: 'Ältere Firmware',
+  firmware_outdated_note:
+    'Dein Garten läuft mit Firmware {version}. Die letzte Version ist {latest}, und nur damit ist Zweitblüte getestet. Einige Funktionen fehlen deshalb. Ein Update kann Zweitblüte noch nicht aufspielen. Melde dich gern mit Modell und Version, dann schauen wir, ob sich das lohnt.',
+  firmware_outdated_report: 'Rückmeldung geben',
   calibrate_nutrient_message:
     'Stelle die Sonde vorher in eine Referenzlösung mit {ec} µS/cm. Der Garten übernimmt den Messwert als diesen Wert. Das ersetzt die bisherige Kalibrierung und lässt sich nur durch erneutes Kalibrieren ändern.',
   calibrate_nutrient_confirm: 'Sonde ist in der Lösung, kalibrieren',
@@ -249,6 +255,12 @@ const en: Record<Key, string> = {
   calibration_done: 'Calibration finished. The water level should now read about 100 %.',
   calibration_failed: 'The calibration did not respond. Please try again.',
   calibrate_nutrient: 'Calibrate nutrient sensor',
+  calibrate_nutrient_unsupported:
+    'This firmware cannot calibrate the sensor; that needs version 1.2 or later.',
+  firmware_outdated: 'Older firmware',
+  firmware_outdated_note:
+    'Your garden runs firmware {version}. The latest version is {latest}, and Zweitblüte has only been tested with that one, so some features are missing. Zweitblüte cannot install an update yet. Let us know your model and version, and we will see whether it is worth adding.',
+  firmware_outdated_report: 'Send feedback',
   calibrate_nutrient_message:
     'Put the probe into a reference solution of {ec} µS/cm first. The garden takes the reading as that value. This replaces the current calibration and can only be changed by calibrating again.',
   calibrate_nutrient_confirm: 'Probe is in the solution, calibrate',
