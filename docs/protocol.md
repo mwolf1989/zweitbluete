@@ -361,7 +361,7 @@ und den Firmware-Diensten. Stand 2026-11-15.
 | Sensorbalken wählen (keiner / v1 / v2) | 4016 | vorhanden, am echten Gerät noch nicht ausgelöst |
 | Nährstoffsensor kalibrieren (Werk/Nutzer) | 4013, 4014 | vorhanden, am echten Gerät noch nicht ausgelöst |
 | Füllstand kalibrieren | 4012 | vorhanden, am echten Gerät noch nicht ausgelöst |
-| Firmware-Update | 4010, 4011 | fehlt; `firmware.bin` 1.10.0 liegt vor |
+| Firmware-Update | 4010, 4011 | fehlt; `firmware.bin` 1.10.0 liegt vor. Bei Firmware unter 1.10 zeigt die App einen Hinweis und blendet Kalibrierungen aus, die das Gerät nicht kann |
 | Erinnerungs-Benachrichtigung | – | vorhanden: eine Woche nach der letzten Verbindung |
 | Tipps & Tricks (Aufbau, Pflege, FAQ, Handbuch) | – | vorhanden als Links ins Internet Archive (`app/src/help.ts`) |
 | Fortschritts-Icons je Programm und Woche | – | fehlt; eigene Bilder geplant |
