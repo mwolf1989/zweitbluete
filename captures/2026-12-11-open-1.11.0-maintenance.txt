@@ -1,0 +1,21 @@
+device     smartGartenXXXXXX, firmware 1.11.0
+--- build
+zweitbluete 1.11.0 1796986116
+confirmed 0 left 883
+running ota_1 boot ota_1
+flash-encryption 0 secure-boot 0
+reset software up 16 s heap 138500 min 137668
+--- partitions
+ota_0 0/16 @100000 +180000
+ota_1 0/17 @280000 +180000
+phy_init 1/1 @f000 +1000
+otadata 1/0 @10000 +2000
+nvs 1/2 @12000 +e000
+--- settings
+info 1794814162 1 1794814169 2
+light 5:30 720 255 snooze 0
+series 0
+fill 14
+tds 1.003722 user 0.932934
+sensors 1 2 0 0 1 1 1 0 0
+clock 1796991443
