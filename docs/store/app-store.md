@@ -121,6 +121,14 @@ smartgarten,simpleplant,indoor,garden,hydroponics,herbs,plants,grow,light,blueto
 
 ### What's new / Neuigkeiten
 
+**0.1.2 (de)**
+
+Gärten ohne Sensorbalken zeigen keine Sensor-Kacheln, keine Sensorbalken-Auswahl und keine Kalibrierung mehr. Ein Garten ohne Sensoren ist kein Fehler, deshalb gibt es dazu auch keinen Warnhinweis mehr. Bei sehr alter Firmware weist die App jetzt darauf hin.
+
+**0.1.2 (en)**
+
+Gardens without a sensor bar no longer show the sensor tiles, the sensor bar choice or the calibration. A garden without sensors is not an error, so there is no warning about it any more. With very old firmware the app now says so.
+
 **0.1.1 (de)**
 
 Ohne eingesteckten Sensorbalken zeigte die App Wasserstand, Temperatur und Luftfeuchte als 0 an und gab daraus Gießempfehlungen. Jetzt erkennt sie den fehlenden Sensorbalken und zeigt stattdessen einen Hinweis.

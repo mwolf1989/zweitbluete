@@ -5,7 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { t } from './src/i18n';
 import { newCustomPlan, Plan, programIdOf } from './src/plants/plans';
-import { Bed, BED_START_EC, firmwareAtLeast } from './src/protocol';
+import { Bed, BED_START_EC, supportsUserNutrientCalibration } from './src/protocol';
 import { usePlans } from './src/plants/usePlans';
 import { GardenScreen } from './src/screens/GardenScreen';
 import { PlanEditorScreen } from './src/screens/PlanEditorScreen';
@@ -50,7 +50,7 @@ export default function App() {
 
   const connected = (garden: Garden) => {
     const userNutrientCalibration =
-      garden.sensorConfig.tds > 0 && firmwareAtLeast(garden.firmware, 1, 6);
+      garden.sensorConfig.tds > 0 && supportsUserNutrientCalibration(garden.firmware);
     if (route.screen === 'plans') {
       const { bedIndex, starting } = route;
       const bed = garden.beds[bedIndex];

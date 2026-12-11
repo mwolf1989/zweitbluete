@@ -26,10 +26,13 @@ import {
   lightEndMinuteOfDay,
   LightSchedule,
   MINUTES_PER_DAY,
+  firmwareOutdated,
+  LATEST_FIRMWARE,
   REFERENCE_SOLUTION_EC,
   SensorBar,
   sensorBarOf,
   SNOOZE_SECONDS,
+  supportsFactoryNutrientCalibration,
   waterDistanceMm,
 } from '../protocol';
 import { Theme, useTheme } from '../theme';
@@ -53,6 +56,7 @@ type Props = {
 };
 
 const START_STEP_MINUTES = 15;
+const FIRMWARE_ISSUE_URL = 'https://github.com/mwolf1989/zweitbluete/issues';
 const DURATION_STEP_MINUTES = 30;
 const INTENSITY_STEP_PERCENT = 10;
 
@@ -133,6 +137,9 @@ export function GardenScreen({
     !readings.water;
   const ecReading = reading ? (reading.userEc > 0 ? reading.userEc : reading.factoryEc) : 0;
   const measuredEc = garden.sensorConfig.tds > 0 && ecReading > 0 ? ecReading : null;
+  // Without a sensor bar the nutrient probe only matters if it still reads.
+  const showNutrient = garden.sensorConfig.tds > 0 && (!sensorBarMissing || measuredEc !== null);
+  const showSensorCard = !sensorBarMissing || showNutrient;
   const advice = careAdvice({
     beds: growing,
     waterLevelPercent: reading && readings.water ? reading.waterLevelPercent : null,
@@ -237,12 +244,26 @@ export function GardenScreen({
 
       {error ? <Text style={[styles.error, { color: theme.danger }]}>{error}</Text> : null}
 
-      {sensorBarMissing ? (
+      {firmwareOutdated(garden.firmware) ? (
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.cardTitle, { color: theme.text }]}>{t('sensor_bar_missing')}</Text>
-          <Text style={[styles.note, { color: theme.muted }]}>{t('sensor_bar_missing_note')}</Text>
+          <Text style={[styles.cardTitle, { color: theme.text }]}>{t('firmware_outdated')}</Text>
+          <Text style={[styles.note, { color: theme.muted }]}>
+            {t('firmware_outdated_note', { version: garden.firmware, latest: LATEST_FIRMWARE })}
+          </Text>
+          <View style={styles.centered}>
+            <TextButton
+              theme={theme}
+              label={t('firmware_outdated_report')}
+              onPress={() => Linking.openURL(FIRMWARE_ISSUE_URL)}
+            />
+          </View>
         </View>
-      ) : (
+      ) : null}
+
+      {/* Without a sensor bar the garden runs on light and plans alone. That is
+          a normal setup, not an error, so the sensor tiles and their settings
+          are left out instead of flagged. */}
+      {sensorBarMissing ? null : (
         <>
           <View style={styles.tiles}>
             <Tile
@@ -392,80 +413,89 @@ export function GardenScreen({
         )}
       </View>
 
-      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={[styles.cardTitle, { color: theme.text }]}>{t('sensor_title')}</Text>
+      {showSensorCard ? (
+        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <Text style={[styles.cardTitle, { color: theme.text }]}>{t('sensor_title')}</Text>
 
-        <Text style={[styles.bedTitle, { color: theme.text }]}>{t('sensor_bar')}</Text>
-        <Segmented
-          theme={theme}
-          options={SENSOR_BAR_OPTIONS}
-          selected={sensorBar === 'v1' || sensorBar === 'v2' ? sensorBar : null}
-          onSelect={confirmSensorBar}
-        />
-        {sensorBar === 'v1' || sensorBar === 'v2' ? null : (
-          <Text style={[styles.note, { color: theme.muted }]}>
-            {t(sensorBar === 'none' ? 'sensor_bar_none' : 'sensor_bar_other')}
-          </Text>
-        )}
-        {sensorBarMissing ? (
-          <Text style={[styles.note, { color: theme.muted }]}>{t('sensor_bar_missing')}.</Text>
-        ) : null}
-        {sensorBarChanged ? (
-          <Text style={[styles.note, { color: theme.text }]}>{t('sensor_bar_changed')}</Text>
-        ) : null}
-
-        {garden.sensorConfig.tds > 0 ? (
-          <>
-            {status ? (
-              <Text style={[styles.note, { color: theme.muted }]}>
-                {measuredEc !== null
-                  ? t('ec_value', { value: Math.round(measuredEc) })
-                  : t('ec_missing')}
-              </Text>
-            ) : null}
-            {nutrientCalibration === 'idle' ? null : (
-              <Text
-                style={[
-                  styles.note,
-                  { color: nutrientCalibration === 'failed' ? theme.danger : theme.text },
-                ]}
-              >
-                {t(`nutrient_calibration_${nutrientCalibration}`)}
-              </Text>
-            )}
-            <View style={styles.centered}>
-              <TextButton
+          {sensorBarMissing ? null : (
+            <>
+              <Text style={[styles.bedTitle, { color: theme.text }]}>{t('sensor_bar')}</Text>
+              <Segmented
                 theme={theme}
-                label={t('calibrate_nutrient')}
-                onPress={confirmNutrientCalibration}
+                options={SENSOR_BAR_OPTIONS}
+                selected={sensorBar === 'v1' || sensorBar === 'v2' ? sensorBar : null}
+                onSelect={confirmSensorBar}
               />
-            </View>
-          </>
-        ) : null}
+              {sensorBar === 'v1' || sensorBar === 'v2' ? null : (
+                <Text style={[styles.note, { color: theme.muted }]}>
+                  {t(sensorBar === 'none' ? 'sensor_bar_none' : 'sensor_bar_other')}
+                </Text>
+              )}
+              {sensorBarChanged ? (
+                <Text style={[styles.note, { color: theme.text }]}>{t('sensor_bar_changed')}</Text>
+              ) : null}
+            </>
+          )}
 
-        {garden.sensorConfig.waterLevel > 0 && (!status || readings.water) ? (
-          <>
-            <Text style={[styles.note, { color: theme.muted }]}>
-              {status
-                ? t('sensor_distance', {
-                    distance: decimal(waterDistanceMm(status.waterLevelPercent) / 10, 1),
-                    full: decimal(waterDistanceMm(100) / 10, 1),
-                  })
-                : t('sensor_no_reading')}
-            </Text>
-            {calibration === 'idle' ? null : (
-              <Text
-                style={[styles.note, { color: calibration === 'failed' ? theme.danger : theme.text }]}
-              >
-                {t(`calibration_${calibration}`)}
+          {showNutrient ? (
+            <>
+              {status ? (
+                <Text style={[styles.note, { color: theme.muted }]}>
+                  {measuredEc !== null
+                    ? t('ec_value', { value: Math.round(measuredEc) })
+                    : t('ec_missing')}
+                </Text>
+              ) : null}
+              {nutrientCalibration === 'idle' ? null : (
+                <Text
+                  style={[
+                    styles.note,
+                    { color: nutrientCalibration === 'failed' ? theme.danger : theme.text },
+                  ]}
+                >
+                  {t(`nutrient_calibration_${nutrientCalibration}`)}
+                </Text>
+              )}
+              {supportsFactoryNutrientCalibration(garden.firmware) ? (
+                <View style={styles.centered}>
+                  <TextButton
+                    theme={theme}
+                    label={t('calibrate_nutrient')}
+                    onPress={confirmNutrientCalibration}
+                  />
+                </View>
+              ) : (
+                <Text style={[styles.note, { color: theme.muted }]}>
+                  {t('calibrate_nutrient_unsupported')}
+                </Text>
+              )}
+            </>
+          ) : null}
+
+          {!sensorBarMissing && garden.sensorConfig.waterLevel > 0 && (!status || readings.water) ? (
+            <>
+              <Text style={[styles.note, { color: theme.muted }]}>
+                {status
+                  ? t('sensor_distance', {
+                      distance: decimal(waterDistanceMm(status.waterLevelPercent) / 10, 1),
+                      full: decimal(waterDistanceMm(100) / 10, 1),
+                    })
+                  : t('sensor_no_reading')}
               </Text>
-            )}
-            <View style={styles.centered}>
-              <TextButton theme={theme} label={t('calibrate')} onPress={confirmCalibration} />
-            </View>
-          </>
+              {calibration === 'idle' ? null : (
+                <Text
+                  style={[styles.note, { color: calibration === 'failed' ? theme.danger : theme.text }]}
+                >
+                  {t(`calibration_${calibration}`)}
+                </Text>
+              )}
+              <View style={styles.centered}>
+                <TextButton theme={theme} label={t('calibrate')} onPress={confirmCalibration} />
+              </View>
+            </>
         ) : null}
       </View>
+      ) : null}
 
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <Text style={[styles.cardTitle, { color: theme.text }]}>{t('help_title')}</Text>

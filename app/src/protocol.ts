@@ -55,10 +55,32 @@ export function encodeNutrientCalibration(targetEc: number): Uint8Array {
   return bytes;
 }
 
-// The original app only uses the user calibration from firmware 1.6 on.
 export function firmwareAtLeast(version: string, major: number, minor: number): boolean {
   const [actualMajor = 0, actualMinor = 0] = version.split('.').map(Number);
   return actualMajor > major || (actualMajor === major && actualMinor >= minor);
+}
+
+// The original app uses the factory calibration of the nutrient sensor from
+// firmware 1.2 on and the user calibration from 1.6 on.
+export function supportsFactoryNutrientCalibration(version: string): boolean {
+  return firmwareAtLeast(version, 1, 2);
+}
+
+export function supportsUserNutrientCalibration(version: string): boolean {
+  return firmwareAtLeast(version, 1, 6);
+}
+
+// 1.10.0 is the last firmware the vendor released, and the only one the app
+// has been tested with. Older gardens get a hint; Zweitblüte cannot update
+// them. A version string that does not parse is not flagged.
+export const LATEST_FIRMWARE = '1.10.0';
+
+export function firmwareOutdated(version: string): boolean {
+  const [major, minor] = version.split('.').map(Number);
+  if (!Number.isInteger(major) || !Number.isInteger(minor)) {
+    return false;
+  }
+  return !firmwareAtLeast(version, 1, 10);
 }
 
 // The firmware maps the sensor's distance to the water surface onto percent:
