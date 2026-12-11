@@ -1,0 +1,5 @@
+image      firmware.bin, 1123200 bytes, 71 parts
+sha256     eeb9611464184ba36a3c686c7cfad998013ee9287093ed2973d0077aee8a6321  (vendor 1.10.0)
+device     smartGartenXXXXXX, firmware 1.10.0, mtu 515, block 500
+nothing written; pass --write to send the image
+DONE

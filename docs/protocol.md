@@ -17,9 +17,30 @@ Legende: **belegt** = gemessen oder eindeutig aus Firmware/App-Strings,
 - Uhr: MCP7940 RTC (protokolliert Stromausfall/-rückkehr)
 - Luft: ENS210 oder Würth WSEN-HIDS (Temperatur + Feuchte)
 - Wasserstand: VL6180X Time-of-Flight
-- Licht: PWM-Ausgang des ESP32
+- Licht: PWM-Ausgang des ESP32 (belegt aus `EspressifPwmLightSensor`,
+  `0x40189848`): GPIO 19, LEDC-Kanal 0, 65 kHz, 8 Bit. Die Intensität aus 4003
+  geht unverändert als Tastgrad 0–255 an `ledcWrite`. Das Licht kennt nur
+  „an mit Intensität“ und „aus“, einen Übergang gibt es nicht.
+- Firmware-Datei 1.10.0: reines App-Image, 1 123 200 Bytes, gebaut am
+  26.03.2021 mit ESP-IDF v3.3.5 (arduino-esp32 1.0.6). Bootloader und
+  Partitionstabelle sind nicht enthalten.
 - TDS/EC-Sensor und Wassertemperatur: modellabhängig, über Sensor-Config schaltbar
 - Einstellungen liegen im NVS-Namespace `prefs0`
+- Ein I2C-Bus für alle Sensoren: SDA GPIO 21, SCL GPIO 22, 100 kHz. Adressen:
+  Uhr `0x6F`, WSEN-HIDS `0x5F`, ENS210 `0x43`, VL6180X `0x29`.
+- Nährstoffsonde analog an GPIO 39 (ADC1, 12 Bit). Der Messwert wird mit dem
+  Mittel aus Lufttemperatur und 22 °C temperaturkompensiert; einen
+  Wassertemperatur-Sensor gibt es nicht, das Feld ist immer 0.
+- Gerätename: `smartGarten` plus drei Bytes, die aus der MAC-Adresse entstehen
+  (Byte 0⊕3, 1⊕4, 2⊕5).
+
+Das vollständige Verhalten der Firmware 1.10.0 steht in
+[`docs/firmware/`](firmware/): [Programmablauf und Bluetooth](firmware/program-and-bluetooth.md),
+[Einstellungen](firmware/settings.md), [Uhr und Luftsensoren](firmware/i2c-clock-air.md),
+[Wasserstand und Nährstoffe](firmware/water-level-and-nutrients.md). Daraus ist
+die offene Firmware in [`firmware/`](../firmware/) geschrieben; ihre Abweichungen
+und der Rückweg zur Hersteller-Firmware stehen in
+[firmware/maintenance.md](firmware/maintenance.md).
 
 ## Verbindung (belegt)
 
@@ -155,11 +176,67 @@ Verbindung neu gesetzt.
 
 ### 4010 / 4011 OTA
 
-Firmware-Log `RX Start - OTA Size: %i MTU: %i Parts: %i`, danach Fortschritt in
-Prozent, am Ende Reboot. App-Statusmeldungen: `readyForUpdate`,
-`confirmDataUpload(offset)`, `installingUpdate`, `updateFinishedSuccessfully`,
-`updateFinishedWithError(error)`, `timeout`.
-**Nicht beschreiben**, solange das Format nicht aus dem Code gelesen ist.
+Format **belegt** aus beiden Enden: `BleOtaService::onWrite` (`0x400e192c`) und
+`performUpdate` (`0x400e1bcc`) in der Firmware, `write_firmware_update_message`,
+`read_firmware_status_message` und `firmware_update` in der Original-App.
+Die Firmware schreibt mit dem Arduino-`Updater` in den freien OTA-Slot.
+
+**Am Gerät bestätigt** am 2026-12-11 mit `tools/ble_ota.py`: die unveränderte
+Hersteller-Firmware 1.10.0 in 71 Teilen übertragen, alle Nachrichten als
+Write-with-Response mit 500-Byte-Blöcken bei MTU 515, Dauer gut 4 Minuten.
+Das Gerät meldete `0f 00`, startete neu und meldete wieder 1.10.0.
+Garteninfo, Lichtplan und Sensor-Config waren danach unverändert, die
+Sensorwerte kamen weiter. Ein selbst gebautes Image ist noch nicht erprobt.
+
+Nachrichten an 4010 (erstes Byte ist der Typ, Zahlen Big-Endian):
+
+| Byte 0 | Aufbau | Bedeutung |
+|---|---|---|
+| `fd` | 1 Byte | Laufendes Update abbrechen (`Update.abort()`), falls eines offen ist |
+| `ff` | `ff` + uint16 Blockgröße + uint16 Teile + uint32 Dateigröße, 9 Bytes | Start: `Update.begin(Dateigröße)`. Die Blockgröße wird nur geloggt („MTU“) |
+| `fb` | `fb` + uint8 Zähler + Daten | Daten: Die Firmware überspringt 2 Bytes und hängt den Rest an. Den Zähler wertet sie nicht aus |
+| `fc` | `fc` + uint16 Teil, 3 Bytes | Teil abgeschlossen. Beim letzten Teil startet die Installation |
+
+Meldungen von 4011 (Notify):
+
+| Byte 0 | Aufbau | Bedeutung |
+|---|---|---|
+| `aa` | `aa 00` | bereit, Antwort auf `ff` |
+| `f1` | `f1` + uint16 nächster Teil | Teil bestätigt |
+| `f2` | `f2` + uint16 Teile | letzter Teil da, Installation läuft |
+| `0f` | `0f` + uint8 Fehler | Ende: 0 ist Erfolg, sonst der Fehlercode des Arduino-`Updater` (1–12). Kommt auch sofort nach `ff`, wenn `Update.begin` scheitert |
+
+Ablauf der Original-App:
+
+1. `fd` schreiben, 4011 abonnieren.
+2. `ff 01 f4` + Teile + Größe schreiben. Ein Teil sind 16 000 Bytes, also
+   `Teile = aufrunden(Größe / 16000)`; Blockgröße 500.
+3. Auf `aa` warten.
+4. Je Teil: 32 Blöcke zu 500 Bytes als `fb` + Blocknummer im Teil + Daten,
+   mit kurzer Pause dazwischen, zuletzt ein Rest unter 500 Bytes. Danach
+   `fc` + Teilnummer.
+5. Die App wartet zwischen den Teilen nicht auf `f1`; die Meldung dient nur
+   der Fortschrittsanzeige.
+6. Nach `f2` auf `0f` warten. Bei Erfolg startet das Gerät nach 1 s neu.
+
+Die Original-App schreibt alle Nachrichten ohne Antwort
+(Write-without-Response, `wrapper/ble_characteristic.dart`). 4010 erlaubt
+beide Schreibarten, und nur 4011 kann melden; die Zuordnung der beiden UUIDs
+ist damit sicher. Weil die Firmware Blockgröße und Zähler nicht auswertet,
+darf ein Client kleinere Blöcke schicken. Ein Block mit 500 Bytes Daten
+braucht eine MTU von mindestens 505.
+
+Prüfungen: Die Firmware kennt weder Prüfsumme noch Reihenfolge der Blöcke.
+Geht ein Block verloren, stimmt am Ende die Größe nicht und `Update.end`
+scheitert; das Image selbst prüft der `Updater` beim Abschluss (Magic-Byte,
+Prüfsumme des App-Images). Eine Signatur verlangt die Firmware nicht.
+
+Secure Boot ist sehr wahrscheinlich aus: Die vom Hersteller per OTA
+verteilte Datei endet mit dem SHA-256 des Images (nachgerechnet, stimmt) und
+trägt dahinter keinen Signaturblock. Geräte im Feld starten also unsignierte
+App-Images. Flash-Verschlüsselung lässt sich so nicht beurteilen.
+
+Offen: die Länge der Pause zwischen den Blöcken.
 
 ### 4012–4014 Kalibrierung
 
@@ -330,13 +407,27 @@ Zweitblüte rechnet mit denselben Formeln, rundet Liter aber auf halbe Liter.
 2. Intensitäts-Skala der Original-App (0–255 oder Prozent).
 3. Kodierung „Beet nicht gestartet“ in 4001, Serien-Werte in 4015, letzte drei
    Bytes in 4016, Snooze-Bytes in 4003.
-4. OTA-Protokoll nur bei Bedarf; die Gerätefirmware ist bereits die letzte Version.
+4. Die offene Firmware länger laufen lassen; ungeprüft sind dort ENS210,
+   Kalibrierungen und Snooze (siehe `firmware/maintenance.md`).
+5. Lichtplan-Sonderfälle der Firmware 1.10.0: Dauer 0 oder 1440 heißt
+   „immer an“, die letzte Minute zählt mit, während Update und Kalibrierung
+   steht der Plan. Baureihe 1 und 2 lesen keine Sensoren.
+6. Geklärt über die offene Firmware: keine Flash-Verschlüsselung, kein Secure
+   Boot, zwei OTA-Slots zu je 1,5 MB.
 
 ## Werkzeuge
 
 - `uv run tools/ble_scan.py [sek] [name]` – Advertiser auflisten
 - `uv run tools/ble_dump.py [prefix] [sek]` – GATT-Tabelle, Reads, Notifications
 - `uv run tools/ble_poll.py [runden] [intervall]` – Reads wiederholen, Änderungen zeigen
+- `uv run tools/ble_ota.py [--write] [datei]` – Firmware per OTA aufspielen. Ohne
+  `--write` liest es nur Version und MTU; `--simulate` läuft ohne Bluetooth
+  gegen eine nachgebaute Gegenstelle. Andere Images als die Hersteller-Firmware
+  1.10.0 nimmt es nur mit `--allow-other-image`, und nur wenn das Gerät gerade
+  1.10.0 meldet (sonst ginge die Hersteller-Kopie im anderen Slot verloren).
+- `uv run tools/ble_maintenance.py [confirm|other-slot|restart]` – Wartung der
+  offenen Firmware: Build, Partitionen und Einstellungen zeigen, Version
+  bestätigen, in den anderen Slot wechseln.
 
 Unter macOS aus dem Terminal-Panel bzw. einem Terminal mit Bluetooth-Freigabe
 starten; aus der sandboxed Shell bricht CoreBluetooth mit SIGABRT ab.
@@ -361,7 +452,7 @@ und den Firmware-Diensten. Stand 2026-11-15.
 | Sensorbalken wählen (keiner / v1 / v2) | 4016 | vorhanden, am echten Gerät noch nicht ausgelöst |
 | Nährstoffsensor kalibrieren (Werk/Nutzer) | 4013, 4014 | vorhanden, am echten Gerät noch nicht ausgelöst |
 | Füllstand kalibrieren | 4012 | vorhanden, am echten Gerät noch nicht ausgelöst |
-| Firmware-Update | 4010, 4011 | fehlt; `firmware.bin` 1.10.0 liegt vor. Bei Firmware unter 1.10 zeigt die App einen Hinweis und blendet Kalibrierungen aus, die das Gerät nicht kann |
+| Firmware-Update | 4010, 4011 | fehlt in der App; mit `tools/ble_ota.py` am Gerät bestätigt. Bei Firmware unter 1.10 zeigt die App einen Hinweis und blendet Kalibrierungen aus, die das Gerät nicht kann |
 | Erinnerungs-Benachrichtigung | – | vorhanden: eine Woche nach der letzten Verbindung |
 | Tipps & Tricks (Aufbau, Pflege, FAQ, Handbuch) | – | vorhanden als Links ins Internet Archive (`app/src/help.ts`) |
 | Fortschritts-Icons je Programm und Woche | – | fehlt; eigene Bilder geplant |
