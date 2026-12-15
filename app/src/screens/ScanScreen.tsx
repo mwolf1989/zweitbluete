@@ -1,5 +1,6 @@
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { APP_VERSION } from '../appVersion';
 import { FoundGarden } from '../ble';
 import { TextButton } from '../components';
 import { demoGarden } from '../demo';
@@ -81,6 +82,10 @@ export function ScanScreen({
           <TextButton theme={theme} label={t('demo_show')} onPress={() => onConnect(demoGarden())} />
         </View>
       )}
+
+      <Text style={[styles.appVersion, { color: theme.muted }]}>
+        {t('app_version', { version: APP_VERSION })}
+      </Text>
     </View>
   );
 }
@@ -102,6 +107,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   demo: { alignItems: 'flex-start', marginTop: 8 },
+  appVersion: { fontSize: 13, textAlign: 'center', marginTop: 'auto' },
   deviceName: { fontSize: 17, fontWeight: '600' },
   deviceAction: { fontSize: 16, fontWeight: '600' },
 });
