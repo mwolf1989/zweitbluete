@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { APP_VERSION } from '../appVersion';
 import { PrimaryButton, Segmented, Stepper, TextButton } from '../components';
 import { StartDate } from '../StartDate';
 import { HELP_TOPICS, helpLink } from '../help';
@@ -510,6 +511,10 @@ export function GardenScreen({
           </View>
         ))}
       </View>
+
+      <Text style={[styles.appVersion, { color: theme.muted }]}>
+        {t('app_version', { version: APP_VERSION })}
+      </Text>
     </ScrollView>
   );
 }
@@ -586,6 +591,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   note: { fontSize: 14, lineHeight: 20 },
+  appVersion: { fontSize: 13, textAlign: 'center' },
   bed: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   bedImage: { width: 76, height: 76 },
   bedEmpty: { borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed' },

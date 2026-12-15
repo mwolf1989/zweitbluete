@@ -17,6 +17,7 @@ const de = {
   connect: 'Verbinden',
   demo_show: 'Demo-Garten ansehen',
   demo_name: 'Demo-Garten',
+  app_version: 'Zweitblüte-App {version}',
 
   // Garden screen
   disconnect: 'Trennen',
@@ -191,6 +192,7 @@ const en: Record<Key, string> = {
   connect: 'Connect',
   demo_show: 'Try the demo garden',
   demo_name: 'Demo garden',
+  app_version: 'Zweitblüte app {version}',
 
   disconnect: 'Disconnect',
   tile_water: 'Water level',
