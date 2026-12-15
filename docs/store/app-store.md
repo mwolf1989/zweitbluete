@@ -121,23 +121,26 @@ smartgarten,simpleplant,indoor,garden,hydroponics,herbs,plants,grow,light,blueto
 
 ### What's new / Neuigkeiten
 
-**0.1.2 (de)**
+Seit 1.2 trägt die App intern dieselbe Versionsnummer wie im App Store. Davor
+hießen die Store-Versionen 1.0 und 1.1, die Builds dazu 0.1.0 und 0.1.1.
 
-Gärten ohne Sensorbalken zeigen keine Sensor-Kacheln, keine Sensorbalken-Auswahl und keine Kalibrierung mehr. Ein Garten ohne Sensoren ist kein Fehler, deshalb gibt es dazu auch keinen Warnhinweis mehr. Bei sehr alter Firmware weist die App jetzt darauf hin.
+**1.2 (de)**
 
-**0.1.2 (en)**
+Gärten ohne Sensorbalken zeigen keine Sensor-Kacheln, keine Sensorbalken-Auswahl und keine Kalibrierung mehr. Ein Garten ohne Sensoren ist kein Fehler, deshalb gibt es dazu auch keinen Warnhinweis mehr. Bei sehr alter Firmware weist die App jetzt darauf hin. Außerdem zeigt sie ihre eigene Versionsnummer an.
 
-Gardens without a sensor bar no longer show the sensor tiles, the sensor bar choice or the calibration. A garden without sensors is not an error, so there is no warning about it any more. With very old firmware the app now says so.
+**1.2 (en)**
 
-**0.1.1 (de)**
+Gardens without a sensor bar no longer show the sensor tiles, the sensor bar choice or the calibration. A garden without sensors is not an error, so there is no warning about it any more. With very old firmware the app now says so. It also shows its own version number.
+
+**1.1, Build 0.1.1 (de)**
 
 Ohne eingesteckten Sensorbalken zeigte die App Wasserstand, Temperatur und Luftfeuchte als 0 an und gab daraus Gießempfehlungen. Jetzt erkennt sie den fehlenden Sensorbalken und zeigt stattdessen einen Hinweis.
 
-**0.1.1 (en)**
+**1.1, Build 0.1.1 (en)**
 
 Without a sensor bar plugged in, the app showed water level, temperature and humidity as 0 and gave watering advice based on them. It now detects the missing sensor bar and shows a notice instead.
 
-**0.1.0:** Erste Version. / First release.
+**1.0, Build 0.1.0:** Erste Version. / First release.
 
 ## App-Prüfung (Hinweise an Apple, auf Englisch)
 
