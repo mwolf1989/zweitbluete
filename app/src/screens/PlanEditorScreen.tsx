@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { PrimaryButton, Segmented, Stepper, TextButton } from '../components';
 import { spoons, t, weeks } from '../i18n';
@@ -49,7 +49,7 @@ export function PlanEditorScreen({ plan, isNew, onSave, onDelete, onBack }: Prop
   );
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <TextButton theme={theme} label={t('cancel')} onPress={onBack} />
