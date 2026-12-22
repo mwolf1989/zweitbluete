@@ -124,6 +124,14 @@ smartgarten,simpleplant,indoor,garden,hydroponics,herbs,plants,grow,light,blueto
 Seit 1.2 trägt die App intern dieselbe Versionsnummer wie im App Store. Davor
 hießen die Store-Versionen 1.0 und 1.1, die Builds dazu 0.1.0 und 0.1.1.
 
+**1.3 (de)**
+
+Jeder Pflanzplatz lässt sich jetzt einzeln belegen: mit eigener Pflanze, Pflanzdatum und Notiz, oder als leer markiert. Die Übersicht steht unter jedem Beet. Die Angaben bleiben auf dem Telefon. Beim smartGarten S zeigt die App nur noch ein Beet.
+
+**1.3 (en)**
+
+Each plant pod can now be set individually: with its own plant, planting date and note, or marked as empty. The overview is below each bed. What you enter stays on your phone. For the smartGarten S the app now shows a single bed.
+
 **1.2 (de)**
 
 Gärten ohne Sensorbalken zeigen keine Sensor-Kacheln, keine Sensorbalken-Auswahl und keine Kalibrierung mehr. Ein Garten ohne Sensoren ist kein Fehler, deshalb gibt es dazu auch keinen Warnhinweis mehr. Bei sehr alter Firmware weist die App jetzt darauf hin. Außerdem zeigt sie ihre eigene Versionsnummer an.
