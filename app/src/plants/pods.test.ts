@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import { setLanguage } from '../i18n';
 import { builtInKey, builtInPlans, newCustomPlan } from './plans';
 import {
-  defaultPodCount,
   GardenPods,
+  hasSecondBed,
   Pod,
+  podCount,
   podDraft,
   podKey,
   podNumber,
@@ -29,11 +30,14 @@ const parsley: Pod = {
   plant: { name: 'Petersilie', programId: 2, plantedAt: now.getTime() - 8 * DAY, note: 'Glatte Sorte' },
 };
 
-test('the S series starts with three pods, the others with six', () => {
-  assert.deepEqual((['S', 'E', 'standard'] as const).map(defaultPodCount), [3, 6, 6]);
+test('the S has one bed of three, the others start with two', () => {
+  assert.deepEqual((['S', 'E', 'standard'] as const).map(hasSecondBed), [false, true, true]);
+  assert.deepEqual((['S', 'E', 'standard'] as const).map((series) => podCount(series, undefined)), [3, 6, 6]);
+  assert.deepEqual([podCount('S', 5), podCount('E', 5)], [3, 5]);
+  assert.deepEqual([podsInBed(3, 0), podsInBed(3, 1)], [3, 0]);
 });
 
-test('every count is split over both beds and numbered through', () => {
+test('pods fill the first bed first and are numbered through', () => {
   for (const count of [3, 4, 5, 6]) {
     const numbers = [0, 1].flatMap((bedIndex) =>
       Array.from({ length: podsInBed(count, bedIndex) }, (_, slot) => podNumber(count, bedIndex, slot)),

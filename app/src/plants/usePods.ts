@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { DEMO_GARDEN_ID, demoPods } from '../demo';
 import { Series } from '../protocol';
-import { defaultPodCount, GardenPods, Pod, podKey, withCount, withoutBed, withPod } from './pods';
+import { GardenPods, Pod, podCount, podKey, withCount, withoutBed, withPod } from './pods';
 
 const STORAGE_KEY = 'zweitbluete.pods.v1';
 
@@ -41,7 +41,7 @@ export function usePods(device: { id: string; series: Series } | null) {
   );
 
   return {
-    count: garden.count ?? defaultPodCount(device?.series ?? 'standard'),
+    count: podCount(device?.series ?? 'standard', garden.count),
     podAt: (bedIndex: number, slot: number): Pod | undefined => garden.pods[podKey(bedIndex, slot)],
     // null lets the pod follow its bed again.
     setPod: (bedIndex: number, slot: number, pod: Pod | null) =>

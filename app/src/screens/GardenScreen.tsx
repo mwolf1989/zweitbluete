@@ -18,7 +18,7 @@ import {
   weeksSince,
 } from '../plants/plans';
 import { PLANT_IMAGE } from '../plants/images';
-import { podNumber, podsInBed, viewPod } from '../plants/pods';
+import { hasSecondBed, podNumber, podsInBed, viewPod } from '../plants/pods';
 import { Plans } from '../plants/usePlans';
 import { Pods } from '../plants/usePods';
 import { PodTiles } from '../PodTiles';
@@ -367,7 +367,7 @@ export function GardenScreen({
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <Text style={[styles.cardTitle, { color: theme.text }]}>{t('beds_title')}</Text>
         {beds.map((bed, index) =>
-          bed === null ? (
+          bed === null && index === 1 && !hasSecondBed(garden.series) ? null : bed === null ? (
             <View key={index} style={styles.bed}>
               <View style={[styles.bedImage, styles.bedEmpty, { borderColor: theme.border }]} />
               <View style={styles.bedText}>
@@ -419,18 +419,20 @@ export function GardenScreen({
                   </View>
                 </View>
               </View>
-              <PodTiles
-                theme={theme}
-                pods={Array.from({ length: podsInBed(pods.count, index) }, (_, slot) => ({
-                  number: podNumber(pods.count, index, slot),
-                  view: viewPod(pods.podAt(index, slot), bed, plans.plans, now),
-                }))}
-                onPress={(slot) => onOpenPod(index, slot)}
-              />
+              {podsInBed(pods.count, index) ? (
+                <PodTiles
+                  theme={theme}
+                  pods={Array.from({ length: podsInBed(pods.count, index) }, (_, slot) => ({
+                    number: podNumber(pods.count, index, slot),
+                    view: viewPod(pods.podAt(index, slot), bed, plans.plans, now),
+                  }))}
+                  onPress={(slot) => onOpenPod(index, slot)}
+                />
+              ) : null}
             </View>
           ),
         )}
-        {growing.length ? (
+        {growing.length && hasSecondBed(garden.series) ? (
           <>
             <Stepper
               theme={theme}

@@ -87,17 +87,19 @@ danach von selbst wieder an.
 
 ### Beete und Pflanzenprogramme
 
-Der smartGarten hat zwei Beete. Für jedes zeigt die App Programm, Woche, Phase,
-ein Fortschrittsbild und den Düngerhinweis für die aktuelle Woche. Ein Beet
-lässt sich starten, neu starten, leeren oder im Startdatum korrigieren.
+Der smartGarten hat zwei Beete, der S nur eines. Für jedes zeigt die App
+Programm, Woche, Phase, ein Fortschrittsbild und den Düngerhinweis für die
+aktuelle Woche. Ein Beet lässt sich starten, neu starten, leeren oder im
+Startdatum korrigieren.
 
 Unter jedem laufenden Beet stehen seine Pflanzplätze. Jeder zeigt zunächst das
 Programm des Beets und kann eine eigene Pflanze mit Pflanzdatum und Notiz
-bekommen oder als leer markiert werden. Die Zahl der Plätze (3 bis 6) meldet
-das Gerät nicht; die App schlägt sie nach Baureihe vor, ändern lässt sie sich
-unter den Beeten. Die Belegung bleibt auf dem Telefon, und die Empfehlungen
-richten sich weiter nach dem Programm des Beets. Wird ein Beet neu gestartet
-oder geleert, löscht die App auch die Belegung seiner Plätze.
+bekommen oder als leer markiert werden. Der S hat ein Beet mit drei Plätzen.
+Bei den anderen Modellen geht die App von zwei Beeten mit je drei Plätzen aus;
+weil das Gerät die Zahl nicht meldet, lässt sie sich unter den Beeten auf 3 bis
+6 stellen. Die Belegung bleibt auf dem Telefon, und die Empfehlungen richten
+sich weiter nach dem Programm des Beets. Wird ein Beet neu gestartet oder
+geleert, löscht die App auch die Belegung seiner Plätze.
 
 Mitgeliefert sind die acht Programme der Original-App:
 
@@ -159,7 +161,7 @@ nach dem Wasserstand.
 | Füllstand kalibrieren | eingebaut, am echten Gerät noch nicht ausgelöst |
 | Die acht Original-Pflanzenprogramme mit Phasen | eingebaut |
 | Eigene Pflanzenpläne | eingebaut |
-| Pflanzplätze einzeln belegen, mit Notiz | eingebaut; Zahl der Plätze beim S angenommen |
+| Pflanzplätze einzeln belegen, mit Notiz | eingebaut, noch nicht auf einem Telefon geprüft |
 | Empfehlungen zu Wasser und Licht | eingebaut |
 | Erinnerung nach einer Woche ohne Verbindung | eingebaut, noch nicht auf einem Gerät geprüft |
 | Zuletzt verbundenen Garten automatisch wiederfinden | eingebaut, noch nicht auf einem Gerät geprüft |

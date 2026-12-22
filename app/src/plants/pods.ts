@@ -17,7 +17,7 @@ export type PodPlant = {
 export type Pod = { kind: 'plant'; plant: PodPlant } | { kind: 'empty' };
 
 export type GardenPods = {
-  // Set once the user changes it; otherwise the series decides.
+  // Set once the user changes it; see podCount.
   count?: number;
   // Keyed by podKey. Pods beyond the current count stay stored.
   pods: Record<string, Pod>;
@@ -28,15 +28,22 @@ export const POD_COUNT = { min: 3, max: 6 } as const;
 export const NAME_LENGTH = 40;
 export const NOTE_LENGTH = 300;
 
-// The device reports its series but not its number of pods. Six is what the
-// vendor sold the E and X with; three for the S is an assumption.
-export function defaultPodCount(series: Series): number {
-  return series === 'S' ? 3 : 6;
+const PODS_PER_BED = 3;
+
+// The S has a single bed, although every device stores two.
+export function hasSecondBed(series: Series): boolean {
+  return series !== 'S';
 }
 
-// Pods are split evenly between the beds, the first bed taking an odd one.
+// The device reports its series but not its number of pods. The S always has
+// three; the others start with the six the vendor sold the E and X with.
+export function podCount(series: Series, chosen: number | undefined): number {
+  return hasSecondBed(series) ? (chosen ?? 2 * PODS_PER_BED) : PODS_PER_BED;
+}
+
+// The first bed fills up before the second one gets any pods.
 export function podsInBed(count: number, bedIndex: number): number {
-  return bedIndex === 0 ? Math.ceil(count / 2) : Math.floor(count / 2);
+  return Math.min(PODS_PER_BED, Math.max(0, count - bedIndex * PODS_PER_BED));
 }
 
 // Pods are numbered through both beds, starting at 1.
