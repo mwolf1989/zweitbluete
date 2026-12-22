@@ -6,10 +6,13 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { t } from './src/i18n';
 import { newCustomPlan, Plan, programIdOf } from './src/plants/plans';
 import { Bed, BED_START_EC, supportsUserNutrientCalibration } from './src/protocol';
+import { podDraft, podNumber } from './src/plants/pods';
 import { usePlans } from './src/plants/usePlans';
+import { usePods } from './src/plants/usePods';
 import { GardenScreen } from './src/screens/GardenScreen';
 import { PlanEditorScreen } from './src/screens/PlanEditorScreen';
 import { PlansScreen } from './src/screens/PlansScreen';
+import { PodScreen } from './src/screens/PodScreen';
 import { ScanScreen } from './src/screens/ScanScreen';
 import { useTheme } from './src/theme';
 import { Garden, useGarden } from './src/useGarden';
@@ -17,6 +20,7 @@ import { Garden, useGarden } from './src/useGarden';
 type Route =
   | { screen: 'garden' }
   | { screen: 'plans'; bedIndex: number; starting: boolean }
+  | { screen: 'pod'; bedIndex: number; slot: number }
   | { screen: 'editor'; bedIndex: number; starting: boolean; plan: Plan; isNew: boolean };
 
 function withBed(beds: [Bed, Bed], index: number, bed: Bed): [Bed, Bed] {
@@ -43,9 +47,9 @@ export default function App() {
     setUserNutrientBaseline,
   } = useGarden();
   const garden = state.phase === 'connected' ? state.garden : null;
-  const plans = usePlans(
-    garden ? { id: garden.id, series: garden.series } : null,
-  );
+  const device = garden ? { id: garden.id, series: garden.series } : null;
+  const plans = usePlans(device);
+  const pods = usePods(device);
   const [route, setRoute] = useState<Route>({ screen: 'garden' });
 
   const connected = (garden: Garden) => {
@@ -63,9 +67,10 @@ export default function App() {
           starting={starting}
           selectedKey={current?.key ?? null}
           onSelect={(plan) => {
-            const apply = () => {
+            const apply = async () => {
               plans.assign(bedIndex, plan.key);
-              saveBeds(
+              setRoute({ screen: 'garden' });
+              const saved = saveBeds(
                 withBed(garden.beds, bedIndex, {
                   startedAt: starting ? new Date() : bed.startedAt,
                   programId: programIdOf(plan),
@@ -74,7 +79,9 @@ export default function App() {
               if (starting && factoryEc > 0 && userNutrientCalibration) {
                 setUserNutrientBaseline(true);
               }
-              setRoute({ screen: 'garden' });
+              if ((await saved) && starting) {
+                pods.clearBed(bedIndex);
+              }
             };
             // As in the original app: water that already reads high before any
             // fertiliser is added gets a warning first.
@@ -120,10 +127,34 @@ export default function App() {
         />
       );
     }
+    if (route.screen === 'pod') {
+      const { bedIndex, slot } = route;
+      const bed = garden.beds[bedIndex];
+      if (bed.startedAt) {
+        const pod = pods.podAt(bedIndex, slot);
+        const plan = plans.planForBed(bedIndex, bed.programId);
+        return (
+          <PodScreen
+            bedNumber={bedIndex + 1}
+            podNumber={podNumber(pods.count, bedIndex, slot)}
+            pod={pod}
+            draft={podDraft(pod, { plan, startedAt: bed.startedAt })}
+            types={plans.plans.filter((candidate) => candidate.builtIn)}
+            onSave={(next) => {
+              pods.setPod(bedIndex, slot, next);
+              setRoute({ screen: 'garden' });
+            }}
+            onBack={() => setRoute({ screen: 'garden' })}
+          />
+        );
+      }
+    }
     return (
       <GardenScreen
         garden={garden}
         plans={plans}
+        pods={pods}
+        onOpenPod={(bedIndex, slot) => setRoute({ screen: 'pod', bedIndex, slot })}
         error={error}
         calibration={calibration}
         nutrientCalibration={nutrientCalibration}
@@ -136,10 +167,13 @@ export default function App() {
         onChangeStart={(bedIndex, startedAt) =>
           saveBeds(withBed(garden.beds, bedIndex, { ...garden.beds[bedIndex], startedAt }))
         }
-        onEmptyBed={(bedIndex) => {
-          saveBeds(withBed(garden.beds, bedIndex, { startedAt: null, programId: 0 }));
+        onEmptyBed={async (bedIndex) => {
+          const saved = saveBeds(withBed(garden.beds, bedIndex, { startedAt: null, programId: 0 }));
           if (userNutrientCalibration) {
             setUserNutrientBaseline(false);
+          }
+          if (await saved) {
+            pods.clearBed(bedIndex);
           }
         }}
         onDisconnect={disconnect}

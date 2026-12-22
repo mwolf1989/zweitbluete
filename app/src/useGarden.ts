@@ -310,10 +310,11 @@ export function useGarden() {
     }
   }, []);
 
+  // Returns whether the device took the new beds.
   const saveBeds = useCallback(async (beds: [Bed, Bed]) => {
     const link = connection.current;
     if (!link) {
-      return;
+      return false;
     }
     setError(null);
     try {
@@ -324,8 +325,10 @@ export function useGarden() {
           ? { phase: 'connected', garden: { ...current.garden, beds: stored } }
           : current,
       );
+      return true;
     } catch (writeError) {
       setError(messageOf(writeError));
+      return false;
     }
   }, []);
 
