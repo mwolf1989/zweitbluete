@@ -5,16 +5,17 @@ import DateTimePicker, {
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { TextButton } from './components';
-import { locale, t } from './i18n';
+import { locale } from './i18n';
 import { Theme } from './theme';
 
 type Props = {
   theme: Theme;
+  label: string;
   value: Date;
   onChange: (date: Date) => void;
 };
 
-export function StartDate({ theme, value, onChange }: Props) {
+export function StartDate({ theme, label, value, onChange }: Props) {
   const picked = (event: DateTimePickerEvent, date?: Date) => {
     if (event.type === 'set' && date) {
       onChange(date);
@@ -23,7 +24,7 @@ export function StartDate({ theme, value, onChange }: Props) {
 
   return (
     <View style={styles.row}>
-      <Text style={[styles.label, { color: theme.muted }]}>{t('started_on')}</Text>
+      <Text style={[styles.label, { color: theme.muted }]}>{label}</Text>
       {Platform.OS === 'ios' ? (
         <DateTimePicker
           value={value}

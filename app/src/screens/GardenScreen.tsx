@@ -18,7 +18,10 @@ import {
   weeksSince,
 } from '../plants/plans';
 import { PLANT_IMAGE } from '../plants/images';
+import { podNumber, podsInBed, viewPod } from '../plants/pods';
 import { Plans } from '../plants/usePlans';
+import { Pods } from '../plants/usePods';
+import { PodTiles } from '../PodTiles';
 import {
   availableReadings,
   deviceClockSeconds,
@@ -42,6 +45,7 @@ import { Calibration, Garden } from '../useGarden';
 type Props = {
   garden: Garden;
   plans: Plans;
+  pods: Pods;
   error: string | null;
   calibration: Calibration;
   nutrientCalibration: Calibration;
@@ -53,6 +57,7 @@ type Props = {
   onStartBed: (bedIndex: number) => void;
   onChangeStart: (bedIndex: number, startedAt: Date) => void;
   onEmptyBed: (bedIndex: number) => void;
+  onOpenPod: (bedIndex: number, slot: number) => void;
   onDisconnect: () => void;
 };
 
@@ -89,6 +94,7 @@ function sameLight(a: LightSchedule, b: LightSchedule): boolean {
 export function GardenScreen({
   garden,
   plans,
+  pods,
   error,
   calibration,
   nutrientCalibration,
@@ -100,6 +106,7 @@ export function GardenScreen({
   onStartBed,
   onChangeStart,
   onEmptyBed,
+  onOpenPod,
   onDisconnect,
 }: Props) {
   const theme = useTheme();
@@ -372,46 +379,69 @@ export function GardenScreen({
               <TextButton theme={theme} label={t('start')} onPress={() => onStartBed(index)} />
             </View>
           ) : (
-            <View key={index} style={styles.bed}>
-              <Image
-                source={PLANT_IMAGE[progressImage(bed.plan, bed.week)]}
-                style={styles.bedImage}
-                accessibilityIgnoresInvertColors
-              />
-              <View style={styles.bedText}>
-                <Text style={[styles.bedTitle, { color: theme.text }]}>
-                  {t('bed_with_plan', { number: index + 1, plan: bed.plan.name })}
-                </Text>
-                <Text style={[styles.note, { color: theme.muted }]}>
-                  {t('week_and_phase', { week: bed.week + 1, phase: phaseLabel(bed.stage.phase) })}
-                </Text>
-                {measuredEc === null ? (
-                  <Text style={[styles.note, { color: theme.muted }]}>
-                    {fertiliserHint(bed.stage)}
-                    {hasFertiliserTable(garden.series) ? '' : ` ${t('fertiliser_estimate')}`}
-                  </Text>
-                ) : null}
-                <StartDate
-                  theme={theme}
-                  value={bed.startedAt}
-                  onChange={(date) => onChangeStart(index, date)}
+            <View key={index} style={styles.bedWithPods}>
+              <View style={styles.bed}>
+                <Image
+                  source={PLANT_IMAGE[progressImage(bed.plan, bed.week)]}
+                  style={styles.bedImage}
+                  accessibilityIgnoresInvertColors
                 />
-                <View style={styles.bedActions}>
-                  <TextButton
+                <View style={styles.bedText}>
+                  <Text style={[styles.bedTitle, { color: theme.text }]}>
+                    {t('bed_with_plan', { number: index + 1, plan: bed.plan.name })}
+                  </Text>
+                  <Text style={[styles.note, { color: theme.muted }]}>
+                    {t('week_and_phase', { week: bed.week + 1, phase: phaseLabel(bed.stage.phase) })}
+                  </Text>
+                  {measuredEc === null ? (
+                    <Text style={[styles.note, { color: theme.muted }]}>
+                      {fertiliserHint(bed.stage)}
+                      {hasFertiliserTable(garden.series) ? '' : ` ${t('fertiliser_estimate')}`}
+                    </Text>
+                  ) : null}
+                  <StartDate
                     theme={theme}
-                    label={t('change_plan')}
-                    onPress={() => onChoosePlan(index)}
+                    label={t('started_on')}
+                    value={bed.startedAt}
+                    onChange={(date) => onChangeStart(index, date)}
                   />
-                  <TextButton
-                    theme={theme}
-                    label={t('restart')}
-                    onPress={() => confirmRestart(index)}
-                  />
+                  <View style={styles.bedActions}>
+                    <TextButton
+                      theme={theme}
+                      label={t('change_plan')}
+                      onPress={() => onChoosePlan(index)}
+                    />
+                    <TextButton
+                      theme={theme}
+                      label={t('restart')}
+                      onPress={() => confirmRestart(index)}
+                    />
+                  </View>
                 </View>
               </View>
+              <PodTiles
+                theme={theme}
+                pods={Array.from({ length: podsInBed(pods.count, index) }, (_, slot) => ({
+                  number: podNumber(pods.count, index, slot),
+                  view: viewPod(pods.podAt(index, slot), bed, plans.plans, now),
+                }))}
+                onPress={(slot) => onOpenPod(index, slot)}
+              />
             </View>
           ),
         )}
+        {growing.length ? (
+          <>
+            <Stepper
+              theme={theme}
+              label={t('pod_count')}
+              value={String(pods.count)}
+              onDecrease={() => pods.setCount(pods.count - 1)}
+              onIncrease={() => pods.setCount(pods.count + 1)}
+            />
+            <Text style={[styles.note, { color: theme.muted }]}>{t('pod_count_note')}</Text>
+          </>
+        ) : null}
       </View>
 
       {showSensorCard ? (
@@ -592,6 +622,7 @@ const styles = StyleSheet.create({
   },
   note: { fontSize: 14, lineHeight: 20 },
   appVersion: { fontSize: 13, textAlign: 'center' },
+  bedWithPods: { gap: 12 },
   bed: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   bedImage: { width: 76, height: 76 },
   bedEmpty: { borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed' },

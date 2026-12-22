@@ -3,6 +3,7 @@
 // from a real device.
 import { FoundGarden, GardenConnection } from './ble';
 import { t } from './i18n';
+import { GardenPods, podKey } from './plants/pods';
 import { CHARACTERISTIC } from './protocol';
 
 export const DEMO_GARDEN_ID = 'demo';
@@ -34,6 +35,24 @@ function gardenInfoBytes(): Uint8Array {
   data.setUint32(5, now - 1 * SECONDS_PER_WEEK, false);
   bytes[9] = 5;
   return bytes;
+}
+
+// Shows a planted, an empty and an untouched pod until the user changes one.
+export function demoPods(): GardenPods {
+  const weeksAgo = (count: number) => Date.now() - count * SECONDS_PER_WEEK * 1000;
+  return {
+    pods: {
+      [podKey(0, 0)]: {
+        kind: 'plant',
+        plant: { name: t('program_1'), programId: 1, plantedAt: weeksAgo(3), note: '' },
+      },
+      [podKey(0, 1)]: {
+        kind: 'plant',
+        plant: { name: t('demo_pod_name'), programId: 2, plantedAt: weeksAgo(2), note: t('demo_pod_note') },
+      },
+      [podKey(0, 2)]: { kind: 'empty' },
+    },
+  };
 }
 
 export async function connectToDemoGarden(): Promise<GardenConnection> {

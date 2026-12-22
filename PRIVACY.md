@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-Stand: 15. November 2026
+Stand: 22. Dezember 2026
 
 Zweitblüte erhebt keine personenbezogenen Daten und überträgt nichts an die
 Entwickler oder an Dritte.
@@ -12,8 +12,9 @@ Entwickler oder an Dritte.
   Temperatur, Luftfeuchte, Lichtplan, Startdaten der Beete). Diese Daten
   bleiben auf dem Telefon und im Gerät.
 - **Lokaler Speicher:** Eigene Pflanzenpläne, die Kennung
-  des zuletzt verbundenen Gartens und die Zuordnung von Plänen zu Beeten werden auf dem Telefon gespeichert. Beim
-  Löschen der App werden sie entfernt.
+  des zuletzt verbundenen Gartens, die Zuordnung von Plänen zu Beeten und die
+  Belegung der Pflanzplätze (Pflanze, Pflanzdatum, Notiz) werden auf dem Telefon
+  gespeichert. Beim Löschen der App werden sie entfernt.
 
 ## Was die App nicht tut
 
@@ -43,6 +44,7 @@ Fragen und Hinweise bitte als Issue im Repository:
 
 Zweitblüte collects no personal data and sends nothing to its developers or
 to third parties. It uses Bluetooth only to find and control a smartGarten
-device nearby, and stores your plant plans and settings on your phone only.
+device nearby, and stores your plant plans, what grows in each pod
+(including your notes) and settings on your phone only.
 There is no account, no server, no analytics and no advertising. Questions:
 <https://github.com/mwolf1989/zweitbluete/issues>
