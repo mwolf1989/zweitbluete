@@ -51,6 +51,7 @@ type SimpleRow = {
 
 type SensorRow = {
   weeks: number[];
+  lightHours: number;
   ec: Ranges & { target: number };
   waterPercent: Ranges & { target: number };
   temperatureCelsius: Ranges;
@@ -119,6 +120,15 @@ function sensorRow(plan: Plan, week: number): SensorRow {
   const programId = plan.builtIn ? plan.key.slice('builtin:'.length) : String(GENERAL_PROGRAM_ID);
   const programRows = rows[programId] ?? rows[String(GENERAL_PROGRAM_ID)];
   return programRows.find((row) => row.weeks.includes(week)) ?? programRows[programRows.length - 1];
+}
+
+// The standard series has its own table with light hours per week. Only the
+// fertiliser amounts are borrowed from the E series.
+export function recommendedStage(plan: Plan, week: number, series: Series): PlanStage {
+  const stage = stageAt(plan, week);
+  return series === 'standard' && plan.builtIn
+    ? { ...stage, lightHours: sensorRow(plan, week).lightHours }
+    : stage;
 }
 
 export function waterRanges(plan: Plan, week: number): Ranges & { target: number } {

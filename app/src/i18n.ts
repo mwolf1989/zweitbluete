@@ -17,6 +17,10 @@ const de = {
   scan_searching: 'Suche nach smartGärten in der Nähe …',
   scan_tap_to_connect: 'Tippe auf deinen smartGarten, um ihn zu verbinden.',
   connect: 'Verbinden',
+  storage_title: 'Pläne und Pflanzplätze',
+  storage_read_failed:
+    'Die gespeicherten Daten konnten nicht geladen werden. Damit nichts verloren geht, werden Änderungen bis zum nächsten Start der App nicht gespeichert.',
+  storage_write_failed: 'Die Änderung konnte nicht auf dem Handy gespeichert werden.',
   error: 'Das hat nicht geklappt. Technische Meldung: {message}',
   demo_show: 'Demo-Garten ansehen',
   demo_name: 'Demo-Garten',
@@ -83,6 +87,7 @@ const de = {
   calibrate_nutrient_unsupported:
     'Kalibrieren geht mit dieser Firmware nicht, erst ab Version 1.2.',
   firmware_outdated: 'Ältere Firmware',
+  firmware_outdated_connect: 'Auf dem smartGarten läuft die ältere Firmware {version}, mit der die App nicht getestet ist.',
   firmware_outdated_note:
     'Dein Garten läuft mit Firmware {version}. Die letzte Version ist {latest}, und nur damit ist Zweitblüte getestet. Einige Funktionen fehlen deshalb. Ein Update kann Zweitblüte noch nicht aufspielen. Melde dich gern mit Modell und Version, dann schauen wir, ob sich das lohnt.',
   firmware_outdated_report: 'Rückmeldung geben',
@@ -178,7 +183,7 @@ const de = {
 
   // Advice
   fertiliser_none: 'Kein Dünger nötig',
-  fertiliser_estimate: '(Richtwert, solange der Nährstoffsensor keinen Wert liefert)',
+  fertiliser_estimate: '(Richtwert, solange Messwerte für eine genauere Empfehlung fehlen)',
   series_standard: 'smartGarten M/X',
   series_S: 'smartGarten S',
   series_E: 'smartGarten E',
@@ -220,6 +225,10 @@ const en: Record<Key, string> = {
   scan_searching: 'Looking for smartGarten devices nearby …',
   scan_tap_to_connect: 'Tap your smartGarten to connect.',
   connect: 'Connect',
+  storage_title: 'Plans and plant slots',
+  storage_read_failed:
+    'The saved data could not be loaded. So that nothing is lost, changes are not saved until the app is started again.',
+  storage_write_failed: 'The change could not be saved on the phone.',
   error: 'That did not work. Technical message: {message}',
   demo_show: 'Try the demo garden',
   demo_name: 'Demo garden',
@@ -284,6 +293,7 @@ const en: Record<Key, string> = {
   calibrate_nutrient_unsupported:
     'This firmware cannot calibrate the sensor; that needs version 1.2 or later.',
   firmware_outdated: 'Older firmware',
+  firmware_outdated_connect: 'The smartGarten runs the older firmware {version}, which the app has not been tested with.',
   firmware_outdated_note:
     'Your garden runs firmware {version}. The latest version is {latest}, and Zweitblüte has only been tested with that one, so some features are missing. Zweitblüte cannot install an update yet. Let us know your model and version, and we will see whether it is worth adding.',
   firmware_outdated_report: 'Send feedback',
@@ -374,7 +384,7 @@ const en: Record<Key, string> = {
   save_plan: 'Save plan',
 
   fertiliser_none: 'No fertiliser needed',
-  fertiliser_estimate: '(rough guide while the nutrient sensor reports no value)',
+  fertiliser_estimate: '(rough guide while readings for a more precise advice are missing)',
   series_standard: 'smartGarten M/X',
   series_S: 'smartGarten S',
   series_E: 'smartGarten E',

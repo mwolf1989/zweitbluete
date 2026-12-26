@@ -212,7 +212,13 @@ void onOta(const uint8_t *data, size_t length) {
       } else if (part + 1 == otaParts) {
         otaState = 2;
         otaNotify(0xF2, (part + 1) >> 8, (part + 1) & 0xFF);
-        xTaskCreatePinnedToCore(installTask, "install update", 8192, nullptr, 1, nullptr, 1);
+        if (xTaskCreatePinnedToCore(installTask, "install update", 8192, nullptr, 1, nullptr, 1) !=
+            pdPASS) {
+          log_e("no memory to install the update");
+          Update.abort();
+          otaState = 0;
+          otaNotify(0x0F, Update.getError());
+        }
       }
       break;
     }
@@ -231,7 +237,8 @@ void onOta(const uint8_t *data, size_t length) {
       if (!Update.begin(size)) {
         log_e("update refused: %s", Update.errorString());
         otaState = 0;
-        otaNotify(0x0F, Update.getError());
+        // Out of memory leaves no error code, and 0 would mean success.
+        otaNotify(0x0F, Update.hasError() ? Update.getError() : UPDATE_ERROR_ABORT);
         break;
       }
       otaState = 1;

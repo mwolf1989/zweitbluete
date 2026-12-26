@@ -16,6 +16,7 @@ namespace {
 // never looks here.
 const char *const kNamespace = "zweitbluete";
 const char *const kConfirmedKey = "confirmed";  // build id that was confirmed
+const char *const kEarlierKey = "confirmed2";   // the one confirmed before it
 const char *const kPendingKey = "pending";      // build id the boot count is for
 const char *const kBootsKey = "boots";          // boots of that build, unconfirmed
 
@@ -68,6 +69,12 @@ void forgetCrashesWhenHealthy() {
   if (esp_timer_create(&args, &timer) == ESP_OK) esp_timer_start_once(timer, kHealthyMicros);
 }
 
+bool holdsThisBuild(nvs_handle handle, const char *key) {
+  char stored[40] = "";
+  size_t length = sizeof(stored);
+  return nvs_get_str(handle, key, stored, &length) == ESP_OK && strcmp(stored, ZB_BUILD_ID) == 0;
+}
+
 // So that the same build starts with a fresh count if it is flashed again.
 void forgetBoots() {
   nvs_handle handle;
@@ -117,17 +124,14 @@ void begin() {
     // the deadline alone.
     log_e("no storage for the failsafe");
   } else {
-    char stored[40] = "";
-    size_t length = sizeof(stored);
-    if (nvs_get_str(handle, kConfirmedKey, stored, &length) == ESP_OK &&
-        strcmp(stored, ZB_BUILD_ID) == 0) {
+    // Both slots can hold a confirmed build. Falling back to the older one must
+    // not start its trial again.
+    if (holdsThisBuild(handle, kConfirmedKey) || holdsThisBuild(handle, kEarlierKey)) {
       isConfirmed = true;
     } else {
       // The count belongs to one build; a different one starts at zero.
       uint8_t boots = 0;
-      length = sizeof(stored);
-      if (nvs_get_str(handle, kPendingKey, stored, &length) == ESP_OK &&
-          strcmp(stored, ZB_BUILD_ID) == 0) {
+      if (holdsThisBuild(handle, kPendingKey)) {
         nvs_get_u8(handle, kBootsKey, &boots);
       } else {
         nvs_set_str(handle, kPendingKey, ZB_BUILD_ID);
@@ -158,6 +162,11 @@ void confirm() {
   if (isConfirmed) return;
   nvs_handle handle;
   if (nvs_open(kNamespace, NVS_READWRITE, &handle) != ESP_OK) return;
+  char earlier[40] = "";
+  size_t length = sizeof(earlier);
+  if (nvs_get_str(handle, kConfirmedKey, earlier, &length) == ESP_OK) {
+    nvs_set_str(handle, kEarlierKey, earlier);
+  }
   if (nvs_set_str(handle, kConfirmedKey, ZB_BUILD_ID) == ESP_OK) {
     nvs_erase_key(handle, kBootsKey);
     if (nvs_commit(handle) == ESP_OK) isConfirmed = true;

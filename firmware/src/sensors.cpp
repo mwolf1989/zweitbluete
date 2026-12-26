@@ -283,6 +283,8 @@ void clockInit() {
   clockReady = true;
 }
 
+bool hasClock() { return timeType != 0; }
+
 uint32_t clockNow() {
   if (!clockReady) return 0;
   uint8_t b[7];
