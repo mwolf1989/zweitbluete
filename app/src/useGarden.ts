@@ -198,38 +198,24 @@ export function useGarden() {
     await link?.disconnect().catch(() => {});
   }, []);
 
-  const saveLight = useCallback(async (light: LightSchedule) => {
-    const link = connection.current;
-    if (!link) {
-      return;
-    }
-    setError(null);
-    try {
-      await link.write(CHARACTERISTIC.light, encodeLight(light));
-      const stored = decodeLight(await link.read(CHARACTERISTIC.light));
-      setState((current) =>
-        current.phase === 'connected'
-          ? { phase: 'connected', garden: { ...current.garden, light: stored } }
-          : current,
-      );
-    } catch (writeError) {
-      setError(messageOf(writeError));
-    }
-  }, []);
-
-  // Returns whether the device took the new setting; it applies after a restart.
-  const saveSensorBar = useCallback(async (bar: SensorBar): Promise<boolean> => {
+  // Writes a value and keeps what the device then reports. Returns whether the
+  // device took it.
+  const store = async (
+    characteristic: string,
+    encode: () => Uint8Array,
+    decode: (bytes: Uint8Array) => Partial<Garden>,
+  ): Promise<boolean> => {
     const link = connection.current;
     if (!link) {
       return false;
     }
     setError(null);
     try {
-      await link.write(CHARACTERISTIC.sensorConfig, encodeSensorBar(bar));
-      const stored = decodeSensorConfig(await link.read(CHARACTERISTIC.sensorConfig));
+      await link.write(characteristic, encode());
+      const stored = decode(await link.read(characteristic));
       setState((current) =>
         current.phase === 'connected'
-          ? { phase: 'connected', garden: { ...current.garden, sensorConfig: stored } }
+          ? { phase: 'connected', garden: { ...current.garden, ...stored } }
           : current,
       );
       return true;
@@ -237,7 +223,21 @@ export function useGarden() {
       setError(messageOf(writeError));
       return false;
     }
-  }, []);
+  };
+
+  const saveLight = (light: LightSchedule) =>
+    store(CHARACTERISTIC.light, () => encodeLight(light), (bytes) => ({ light: decodeLight(bytes) }));
+
+  // The new setting applies after a restart of the device.
+  const saveSensorBar = (bar: SensorBar) =>
+    store(CHARACTERISTIC.sensorConfig, () => encodeSensorBar(bar), (bytes) => ({
+      sensorConfig: decodeSensorConfig(bytes),
+    }));
+
+  const saveBeds = (beds: [Bed, Bed]) =>
+    store(CHARACTERISTIC.gardenInfo, () => encodeGardenInfo(beds), (bytes) => ({
+      beds: decodeGardenInfo(bytes),
+    }));
 
   const calibrateFillLevel = useCallback(async () => {
     const link = connection.current;
@@ -307,28 +307,6 @@ export function useGarden() {
       );
     } catch (writeError) {
       setError(messageOf(writeError));
-    }
-  }, []);
-
-  // Returns whether the device took the new beds.
-  const saveBeds = useCallback(async (beds: [Bed, Bed]) => {
-    const link = connection.current;
-    if (!link) {
-      return false;
-    }
-    setError(null);
-    try {
-      await link.write(CHARACTERISTIC.gardenInfo, encodeGardenInfo(beds));
-      const stored = decodeGardenInfo(await link.read(CHARACTERISTIC.gardenInfo));
-      setState((current) =>
-        current.phase === 'connected'
-          ? { phase: 'connected', garden: { ...current.garden, beds: stored } }
-          : current,
-      );
-      return true;
-    } catch (writeError) {
-      setError(messageOf(writeError));
-      return false;
     }
   }, []);
 
