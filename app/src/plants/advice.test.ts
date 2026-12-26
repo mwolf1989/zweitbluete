@@ -134,6 +134,15 @@ test('light duration is compared with the longest recommendation of all beds', (
   );
 });
 
+test('a stored light duration of 0 counts as 24 hours', () => {
+  const always = { ...light, durationMinutes: 0 };
+  const items = careAdvice({ beds: [bed(5, 0)], waterLevelPercent: null, ec: null, light: always });
+  assert.equal(
+    items.find((item) => item.topic === 'light')?.text,
+    'Für deine Pflanzen sind 12 h Licht pro Tag empfohlen, eingestellt sind 24 h.',
+  );
+});
+
 test('very low brightness is flagged', () => {
   const dim = { ...light, intensity: 51 }; // 20 %
   const items = careAdvice({ beds: [bed(7, 98)], waterLevelPercent: 80, ec: null, light: dim });

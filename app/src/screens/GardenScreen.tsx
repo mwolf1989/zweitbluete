@@ -28,6 +28,7 @@ import {
   isLightOnAt,
   isSnoozedAt,
   lightEndMinuteOfDay,
+  lightMinutesPerDay,
   LightSchedule,
   MINUTES_PER_DAY,
   firmwareOutdated,
@@ -35,6 +36,7 @@ import {
   REFERENCE_SOLUTION_EC,
   SensorBar,
   sensorBarOf,
+  shiftedLightDuration,
   SNOOZE_SECONDS,
   supportsFactoryNutrientCalibration,
   waterDistanceMm,
@@ -166,10 +168,8 @@ export function GardenScreen({
     const next = (startMinuteOfDay + delta + MINUTES_PER_DAY) % MINUTES_PER_DAY;
     setDraft({ ...draft, startHour: Math.floor(next / 60), startMinute: next % 60 });
   };
-  const shiftDuration = (delta: number) => {
-    const next = Math.min(MINUTES_PER_DAY - 1, Math.max(0, draft.durationMinutes + delta));
-    setDraft({ ...draft, durationMinutes: next });
-  };
+  const shiftDuration = (delta: number) =>
+    setDraft({ ...draft, durationMinutes: shiftedLightDuration(draft, delta) });
   const shiftIntensity = (delta: number) => {
     const percent = Math.min(100, Math.max(0, intensityPercent(draft) + delta));
     setDraft({ ...draft, intensity: Math.round((percent * 255) / 100) });
@@ -333,7 +333,7 @@ export function GardenScreen({
         <Stepper
           theme={theme}
           label={t('duration')}
-          value={durationLabel(draft.durationMinutes)}
+          value={durationLabel(lightMinutesPerDay(draft))}
           onDecrease={() => shiftDuration(-DURATION_STEP_MINUTES)}
           onIncrease={() => shiftDuration(DURATION_STEP_MINUTES)}
         />
@@ -345,9 +345,11 @@ export function GardenScreen({
           onIncrease={() => shiftIntensity(INTENSITY_STEP_PERCENT)}
         />
 
-        <Text style={[styles.note, { color: theme.muted }]}>
-          {t('sunset', { time: clock(lightEndMinuteOfDay(draft)) })}
-        </Text>
+        {draft.durationMinutes > 0 ? (
+          <Text style={[styles.note, { color: theme.muted }]}>
+            {t('sunset', { time: clock(lightEndMinuteOfDay(draft)) })}
+          </Text>
+        ) : null}
 
         <PrimaryButton
           theme={theme}

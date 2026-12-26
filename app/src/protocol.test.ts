@@ -24,7 +24,9 @@ import {
   encodeSensorBar,
   isLightOnAt,
   lightEndMinuteOfDay,
+  lightMinutesPerDay,
   sensorBarOf,
+  shiftedLightDuration,
   waterDistanceMm,
 } from './protocol';
 
@@ -174,6 +176,22 @@ test('light window handles wrap past midnight', () => {
   assert.equal(isLightOnAt(light, new Date(2026, 0, 1, 9, 59)), true);
   assert.equal(isLightOnAt(light, new Date(2026, 0, 1, 10, 0)), false);
   assert.equal(isLightOnAt(light, new Date(2026, 0, 1, 19, 59)), false);
+});
+
+test('a stored duration of 0 means the lamp is always on', () => {
+  const light = decodeLight(hex('06 00 00 00 ff 00 00 00 00'));
+  assert.equal(isLightOnAt(light, new Date(2026, 0, 1, 6, 0)), true);
+  assert.equal(isLightOnAt(light, new Date(2026, 0, 1, 5, 59)), true);
+  assert.equal(lightMinutesPerDay(light), 24 * 60);
+  assert.equal(shiftedLightDuration(light, -30), 23 * 60 + 30);
+});
+
+test('the light duration never steps down to 0', () => {
+  const light = decodeLight(hex('06 00 00 3c ff 00 00 00 00')); // 1 h
+  const half = { ...light, durationMinutes: shiftedLightDuration(light, -30) };
+  assert.equal(half.durationMinutes, 30);
+  assert.equal(shiftedLightDuration(half, -30), 30);
+  assert.equal(shiftedLightDuration({ ...light, durationMinutes: 1430 }, 30), 1439);
 });
 
 test('water level percent maps back to the sensor distance', () => {
