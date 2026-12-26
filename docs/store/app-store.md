@@ -124,6 +124,14 @@ smartgarten,simpleplant,indoor,garden,hydroponics,herbs,plants,grow,light,blueto
 Seit 1.2 trägt die App intern dieselbe Versionsnummer wie im App Store. Davor
 hießen die Store-Versionen 1.0 und 1.1, die Builds dazu 0.1.0 und 0.1.1.
 
+**1.4 (de)**
+
+Die Lichtdauer lässt sich nicht mehr auf 0 stellen, denn der Garten versteht 0 als „immer an“. Vor dem Start eines Beets fragt die App, ob das Wasser im Tank frisch ist, damit der Nährstoffsensor richtig eingestellt bleibt. Bricht die Verbindung ab, während du einen Plan oder Pflanzplatz bearbeitest, bleiben deine Eingaben erhalten. Pausieren und Speichern beim Licht kommen sich nicht mehr in die Quere. Für die Modelle M und X stammen die empfohlenen Lichtstunden jetzt aus einer eigenen Tabelle.
+
+**1.4 (en)**
+
+The light duration can no longer be set to 0, because the garden takes 0 to mean "always on". Before a bed is started, the app asks whether the water in the tank is fresh, so that the nutrient sensor stays set correctly. If the connection drops while you are editing a plan or a plant pod, what you entered is kept. Pausing the light and saving its settings no longer interfere with each other. For the M and X models, the recommended light hours now come from their own table.
+
 **1.3 (de)**
 
 Jeder Pflanzplatz lässt sich jetzt einzeln belegen: mit eigener Pflanze, Pflanzdatum und Notiz, oder als leer markiert. Die Übersicht steht unter jedem Beet. Die Angaben bleiben auf dem Telefon. Beim smartGarten S zeigt die App nur noch ein Beet.
