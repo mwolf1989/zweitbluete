@@ -28,14 +28,16 @@ void waterLevelInit(int8_t offsetMillimetres);
 bool waterLevelHasError();
 // Percent of the usable height; not clamped.
 float waterLevelPercent();
-// Takes ten readings and returns the offset that makes the current level
-// "full". Leaves the sensor without offset until the next waterLevelInit().
-float waterLevelCalibrate();
+// Takes ten readings and finds the offset that makes the current level "full".
+// False if the sensor failed or the offset is out of range. Leaves the sensor
+// without offset until the next waterLevelInit().
+bool waterLevelCalibrate(int8_t &offsetMillimetres);
 
 // --- nutrients -----------------------------------------------------------
 // Uncalibrated reading, compensated with the air temperature.
 float tdsRaw(float airTemperature);
-// Factor that turns the mean of ten readings into `desired`.
+// Factor that turns the mean of ten readings into `desired`; not usable if the
+// probe is dry.
 float tdsCalibrate(float airTemperature, float desired);
 
 }  // namespace sensors

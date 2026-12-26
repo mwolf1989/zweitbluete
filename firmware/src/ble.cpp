@@ -396,6 +396,12 @@ class Connection : public BLEServerCallbacks {
     log_i("central gone, advertising again");
     BLEDevice::startAdvertising();
     connected = false;
+    // An update that was cut off would keep the sensors and the light paused.
+    // One that is complete (state 2) goes on to restart by itself.
+    if (otaState == 1) {
+      Update.abort();
+      otaState = 0;
+    }
   }
 };
 

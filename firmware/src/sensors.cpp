@@ -415,24 +415,28 @@ float waterLevelPercent() {
   return ((kUsableHeightCm + kFullDistanceCm) - distanceCm) / kUsableHeightCm * 100.0f;
 }
 
-float waterLevelCalibrate() {
+bool waterLevelCalibrate(int8_t &offsetMillimetres) {
   BusLock lock;
   rangeWrite(0x0015, 0x07);
-  rangeWrite(0x0024, 0x00);
+  bool ok = rangeWrite(0x0024, 0x00);
   float sum = 0;
   for (int i = 0; i < 10; i++) {
-    uint8_t range = 0;
+    uint8_t range = 0, status = 0;
     rangeWrite(0x0015, 0x01);
     rangeWrite(0x0018, 0x01);
     // The vendor firmware reads at once and so averages nine fresh readings
     // and one stale one. Wait for this reading instead.
     delay(60);
-    rangeRead(0x0062, range);
+    ok = rangeRead(0x0062, range) && ok;
+    ok = rangeRead(0x004D, status) && (status >> 4) == 0 && ok;
     rangeWrite(0x0015, 0x01);
     sum += float(range);
     if (i < 9) delay(100);
   }
-  return 38.0f - sum / 10.0f;
+  int offset = int(38.0f - sum / 10.0f);
+  if (!ok || offset < INT8_MIN || offset > INT8_MAX) return false;
+  offsetMillimetres = int8_t(offset);
+  return true;
 }
 
 // --- nutrients -------------------------------------------------------------

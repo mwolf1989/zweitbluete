@@ -15,7 +15,8 @@ zurück, wenn
   Bluetooth bestätigt wird,
 - eine unbestätigte Version öfter als **4-mal** startet (Absturzschleife,
   Wackelkontakt am Netzteil zählt mit),
-- eine bestätigte Version **6-mal hintereinander** abstürzt.
+- eine bestätigte Version **6-mal hintereinander** abstürzt, ohne dazwischen
+  10 Minuten zu laufen.
 
 Bestätigt wird jeder Build einzeln. Der Zustand liegt im NVS-Namespace
 `zweitbluete`; den Namespace `prefs0` der Hersteller-Firmware fasst der Schutz
@@ -57,7 +58,10 @@ die Seitennummer.
 Gewollt, alle zugunsten der Robustheit:
 
 - Bluetooth und Update-Dienst starten vor den Sensoren.
-- Ein abgebrochenes Update (`fd`) gibt Sensoren und Lichtplan wieder frei.
+- Ein abgebrochenes Update (`fd` oder Verbindungsabbruch) gibt Sensoren und
+  Lichtplan wieder frei.
+- Eine misslungene Kalibrierung (Sensor antwortet nicht, Sonde trocken) lässt
+  den alten Wert stehen. Das Protokoll kann den Fehlschlag nicht melden.
   Beim Hersteller bleiben sie bis zum Neustart stehen.
 - Ein Luftsensor, der nicht antwortet, kostet 50 ms statt rund 1 s je Register.
 - Die Uhr wird höchstens fünfmal neu angeworfen statt endlos.

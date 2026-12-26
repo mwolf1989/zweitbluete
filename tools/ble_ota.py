@@ -119,12 +119,12 @@ async def send(garden, image: bytes, block: int, response: bool) -> None:
 
     await garden.write(bytes([ABORT]), True)
     start = bytes([START]) + block.to_bytes(2, "big") + parts.to_bytes(2, "big") + len(image).to_bytes(4, "big")
-    await garden.write(start, True)
-    answer = await next_status(statuses, {READY}, 15)
-    if answer[0] == FINISHED:
-        raise RuntimeError(f"device refused the update: {error_name(answer[1])}")
-
     try:
+        await garden.write(start, True)
+        answer = await next_status(statuses, {READY}, 15)
+        if answer[0] == FINISHED:
+            raise RuntimeError(f"device refused the update: {error_name(answer[1])}")
+
         for part in range(parts):
             chunk = image[part * PART : (part + 1) * PART]
             for index, offset in enumerate(range(0, len(chunk), block)):
@@ -168,13 +168,19 @@ async def main() -> None:
                         help="send a non-vendor image although the device is not running 1.10.0")
     args = parser.parse_args()
 
-    image = args.image.read_bytes()
-    digest = check_image(image)
-    is_vendor = digest == VENDOR_SHA256
-    print(f"image      {args.image.name}, {len(image)} bytes, {-(-len(image) // PART)} parts")
-    print(f"sha256     {digest}  ({'vendor 1.10.0' if is_vendor else 'NOT the vendor image'})")
-    if not is_vendor and not args.allow_other_image:
-        sys.exit("refusing an image that is not vendor 1.10.0; pass --allow-other-image to override")
+    # A plain look at the device works without an image.
+    image = None
+    if args.image.is_file():
+        image = args.image.read_bytes()
+        digest = check_image(image)
+        is_vendor = digest == VENDOR_SHA256
+        print(f"image      {args.image.name}, {len(image)} bytes, {-(-len(image) // PART)} parts")
+        print(f"sha256     {digest}  ({'vendor 1.10.0' if is_vendor else 'NOT the vendor image'})")
+        if not is_vendor and not args.allow_other_image:
+            sys.exit("refusing an image that is not vendor 1.10.0; pass --allow-other-image to override")
+    elif args.write or args.simulate or args.image != VENDOR_IMAGE:
+        sys.exit(f"no image at {args.image}. The vendor image is not part of this repository; "
+                 "unpack the original app into apk/ or pass the path of an image")
 
     if args.simulate:
         garden = SimulatedGarden()
@@ -191,6 +197,10 @@ async def main() -> None:
         sys.exit("smartGarten not found")
 
     async with BleakClient(device) as client:
+        # On Linux bleak reports an MTU of 23 until it is asked to look it up.
+        acquire_mtu = getattr(client._backend, "_acquire_mtu", None)
+        if acquire_mtu is not None:
+            await acquire_mtu()
         garden = BleGarden(client)
         # A write carries 3 bytes of ATT header and 2 bytes of our own.
         block = min(BLOCK, garden.mtu_size - 5)
@@ -198,6 +208,9 @@ async def main() -> None:
         print(f"device     {device.name}, firmware {running}, mtu {garden.mtu_size}, block {block}")
         if block < 20:
             sys.exit("MTU too small")
+        if image is None:
+            print("nothing written; there is no image to send")
+            return
         # An update goes into the slot the device is not running from. While
         # another firmware runs, that slot holds the vendor's 1.10.0, the
         # only copy the failsafe can return to.
