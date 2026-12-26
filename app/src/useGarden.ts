@@ -86,6 +86,7 @@ export function useGarden() {
   const [state, setState] = useState<GardenState>({ phase: 'scanning', found: [] });
   const [error, setError] = useState<string | null>(null);
   const connection = useRef<GardenConnection | null>(null);
+  const mounted = useRef(true);
   const lastDeviceId = useRef<string | null>(null);
   const [nothingFound, setNothingFound] = useState(false);
   const [calibration, setCalibration] = useState<Calibration>('idle');
@@ -96,6 +97,18 @@ export function useGarden() {
     AsyncStorage.getItem(LAST_DEVICE_KEY).then((id) => {
       lastDeviceId.current = id;
     }, warnStorage);
+  }, []);
+
+  // Android can close the screen and keep the process, and with it the
+  // connection. A garden that stays connected cannot be found again.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      const link = connection.current;
+      connection.current = null;
+      link?.disconnect().catch(() => {});
+    };
   }, []);
 
   useEffect(() => watchBluetoothState(setBluetooth), []);
@@ -164,6 +177,10 @@ export function useGarden() {
     try {
       const link =
         found.id === DEMO_GARDEN_ID ? await connectToDemoGarden() : await connectToGarden(found.id);
+      if (!mounted.current) {
+        await link.disconnect().catch(() => {});
+        return;
+      }
       connection.current = link;
       link.onDisconnected(() => {
         // The event can arrive after another garden has been connected.
