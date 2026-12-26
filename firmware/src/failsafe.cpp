@@ -23,6 +23,8 @@ const uint8_t kMaxUnconfirmedBoots = 4;
 const uint32_t kDeadlineSeconds = 15 * 60;
 // A confirmed build still leaves after this many crashes in a row.
 const uint8_t kMaxCrashesInARow = 6;
+// Running this long ends a row of crashes.
+const uint64_t kHealthyMicros = 10ull * 60 * 1000000;
 
 bool isConfirmed = false;
 int64_t deadlineMicros = 0;
@@ -56,6 +58,14 @@ void watchTask(void *) {
     vTaskDelay(pdMS_TO_TICKS(1000));
   }
   vTaskDelete(nullptr);
+}
+
+void forgetCrashesWhenHealthy() {
+  esp_timer_create_args_t args = {};
+  args.callback = [](void *) { crashCount = 0; };
+  args.name = "healthy";
+  esp_timer_handle_t timer;
+  if (esp_timer_create(&args, &timer) == ESP_OK) esp_timer_start_once(timer, kHealthyMicros);
 }
 
 // So that the same build starts with a fresh count if it is flashed again.
@@ -99,6 +109,7 @@ void begin() {
     crashCount = 0;
   }
   crashCount = crashed() ? crashCount + 1 : 0;
+  forgetCrashesWhenHealthy();
 
   nvs_handle handle;
   if (nvs_open(kNamespace, NVS_READWRITE, &handle) != ESP_OK) {

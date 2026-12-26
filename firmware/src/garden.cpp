@@ -2,6 +2,8 @@
 
 #include <time.h>
 
+#include <cmath>
+
 #include "sensors.h"
 #include "settings.h"
 
@@ -149,10 +151,17 @@ void run(const char *name, std::function<void()> work) {
 void calibrateTds(float desired, float &factor, void (*store)(float), std::function<void()> done) {
   log_i("nutrient calibration towards %f", desired);
   if (needReinit) initSensors();
-  factor = sensors::tdsCalibrate(status().airTemperature, desired);
-  store(factor);
+  float measured = sensors::tdsCalibrate(status().airTemperature, desired);
+  // A dry probe reads 0 and gives no usable factor. The protocol cannot report
+  // that, so the old factor stays.
+  if (std::isfinite(measured) && measured > 0) {
+    factor = measured;
+    store(factor);
+    log_i("nutrient factor %f", factor);
+  } else {
+    log_e("nutrient calibration failed, keeping the old factor");
+  }
   done();
-  log_i("nutrient factor %f", factor);
 }
 
 }  // namespace
@@ -182,10 +191,16 @@ void calibrateFillLevel(std::function<void()> done) {
   run("fill calibration", [done]() {
     if (needReinit) initSensors();
     // Whatever the level is now becomes "full".
-    int8_t offset = int8_t(int(sensors::waterLevelCalibrate()));
-    settings::setFillLevelOffset(offset);
+    int8_t offset = 0;
+    if (sensors::waterLevelCalibrate(offset)) {
+      settings::setFillLevelOffset(offset);
+      log_i("water level offset %d mm", offset);
+    } else {
+      // The protocol cannot report a failure. The old offset stays, and
+      // initSensors() below gives it back to the sensor.
+      log_e("water level calibration failed, keeping the old offset");
+    }
     done();
-    log_i("water level offset %d mm", offset);
     initSensors();
   });
 }
