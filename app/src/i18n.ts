@@ -8,6 +8,8 @@ const de = {
   // Scan screen
   scan_no_permission:
     'Ohne Bluetooth-Berechtigung kann die App deinen smartGarten nicht finden. Erlaube sie in den Einstellungen.',
+  scan_no_location:
+    'Dein Android braucht für die Bluetooth-Suche die Standortberechtigung. Ohne sie kann die App deinen smartGarten nicht finden. Erlaube sie in den Einstellungen.',
   scan_bluetooth_off: 'Bluetooth ist ausgeschaltet. Schalte es ein, um deinen smartGarten zu finden.',
   scan_connecting: 'Verbinde mit {name} …',
   scan_nothing_found:
@@ -15,6 +17,7 @@ const de = {
   scan_searching: 'Suche nach smartGärten in der Nähe …',
   scan_tap_to_connect: 'Tippe auf deinen smartGarten, um ihn zu verbinden.',
   connect: 'Verbinden',
+  error: 'Das hat nicht geklappt. Technische Meldung: {message}',
   demo_show: 'Demo-Garten ansehen',
   demo_name: 'Demo-Garten',
   app_version: 'Zweitblüte-App {version}',
@@ -208,6 +211,8 @@ type Key = keyof typeof de;
 const en: Record<Key, string> = {
   scan_no_permission:
     'Without Bluetooth permission the app cannot find your smartGarten. Allow it in Settings.',
+  scan_no_location:
+    'Your version of Android needs the location permission to search over Bluetooth. Without it the app cannot find your smartGarten. Allow it in Settings.',
   scan_bluetooth_off: 'Bluetooth is off. Turn it on to find your smartGarten.',
   scan_connecting: 'Connecting to {name} …',
   scan_nothing_found:
@@ -215,6 +220,7 @@ const en: Record<Key, string> = {
   scan_searching: 'Looking for smartGarten devices nearby …',
   scan_tap_to_connect: 'Tap your smartGarten to connect.',
   connect: 'Connect',
+  error: 'That did not work. Technical message: {message}',
   demo_show: 'Try the demo garden',
   demo_name: 'Demo garden',
   app_version: 'Zweitblüte app {version}',

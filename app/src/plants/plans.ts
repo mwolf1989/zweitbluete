@@ -191,8 +191,8 @@ export function fertiliserHint(stage: PlanStage): string {
   return t('fertiliser_none');
 }
 
-export function newCustomPlan(id: string): Plan {
-  const template = builtInPlans('E').find((plan) => plan.key === builtInKey(GENERAL_PROGRAM_ID))!;
+export function newCustomPlan(id: string, series: Series): Plan {
+  const template = builtInPlans(series).find((plan) => plan.key === builtInKey(GENERAL_PROGRAM_ID))!;
   return { key: `custom:${id}`, name: t('default_plan_name'), builtIn: false, stages: template.stages.map((stage) => ({ ...stage })) };
 }
 

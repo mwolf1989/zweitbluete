@@ -62,12 +62,19 @@ function fertiliserAdvice(beds: GrowingBed[], ec: number, levelPercent: number):
     return null;
   }
   const urgency: Urgency = level === 'red' ? 'now' : 'soon';
-  const missing = fertiliserMissingSpoons(ec, ranges.target, levelPercent);
-  if (missing < 0) {
+  if (ec > ranges.target) {
     return { topic: 'fertiliser', urgency, text: t('fertiliser_too_much') };
   }
-  const amount = spoons(Math.round(missing * 10) / 10);
-  return { topic: 'fertiliser', urgency, text: t(`fertiliser_add_${urgency}`, { amount }) };
+  // With little water left the amount can round to nothing; refilling comes first.
+  const missing = Math.round(fertiliserMissingSpoons(ec, ranges.target, levelPercent) * 10) / 10;
+  if (missing === 0) {
+    return null;
+  }
+  return {
+    topic: 'fertiliser',
+    urgency,
+    text: t(`fertiliser_add_${urgency}`, { amount: spoons(missing) }),
+  };
 }
 
 export function careAdvice(input: {

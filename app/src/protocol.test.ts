@@ -194,6 +194,22 @@ test('the light duration never steps down to 0', () => {
   assert.equal(shiftedLightDuration({ ...light, durationMinutes: 1430 }, 30), 1439);
 });
 
+test('the light duration returns to full half hours after the maximum', () => {
+  const light = decodeLight(hex('06 00 05 9f ff 00 00 00 00')); // 23:59 h
+  assert.equal(shiftedLightDuration(light, 30), 1439);
+  assert.equal(shiftedLightDuration(light, -30), 1410);
+  assert.equal(shiftedLightDuration({ ...light, durationMinutes: 1410 }, -30), 1380);
+  assert.equal(shiftedLightDuration({ ...light, durationMinutes: 850 }, 30), 870);
+});
+
+test('nutrient readings without a number count as no value', () => {
+  const status = decodeStatus(
+    hex('42 c8 00 00 41 83 52 1d 42 89 7d 26 00 00 00 00 7f 80 00 00 7f c0 00 00'),
+  );
+  assert.equal(status.factoryEc, 0);
+  assert.equal(status.userEc, 0);
+});
+
 test('water level percent maps back to the sensor distance', () => {
   assert.equal(waterDistanceMm(100), 38);
   assert.equal(waterDistanceMm(0), 164);

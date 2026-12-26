@@ -10,8 +10,7 @@ export const PLANT_IMAGE = {
   'progress-tomato-unripe': require('../../assets/plants/progress-tomato-unripe.png'),
   'progress-tomato-ripe': require('../../assets/plants/progress-tomato-ripe.png'),
   'progress-chili-unripe': require('../../assets/plants/progress-chili-unripe.png'),
-  // No ripe-chili image has been supplied yet; the unripe one stands in.
-  'progress-chili-ripe': require('../../assets/plants/progress-chili-unripe.png'),
+  'progress-chili-ripe': require('../../assets/plants/progress-chili-ripe.png'),
   'program-basil': require('../../assets/plants/program-basil.png'),
   'program-herbs': require('../../assets/plants/program-herbs.png'),
   'program-lettuce': require('../../assets/plants/program-lettuce.png'),

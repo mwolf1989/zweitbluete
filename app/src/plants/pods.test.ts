@@ -77,7 +77,7 @@ test('the form starts with the stored plant or with the bed', () => {
   const fromBed = { name: '', programId: 5, plantedAt: bed.startedAt.getTime(), note: '' };
   assert.deepEqual(podDraft(undefined, bed), fromBed);
   assert.deepEqual(podDraft({ kind: 'empty' }, bed), fromBed);
-  assert.equal(podDraft(undefined, { ...bed, plan: newCustomPlan('x') }).programId, 255);
+  assert.equal(podDraft(undefined, { ...bed, plan: newCustomPlan('x', 'standard') }).programId, 255);
 });
 
 test('pods can be set, reset and cleared per bed', () => {

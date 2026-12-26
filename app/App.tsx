@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { Alert } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, BackHandler } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { t } from './src/i18n';
@@ -22,6 +22,14 @@ type Route =
   | { screen: 'plans'; bedIndex: number; starting: boolean }
   | { screen: 'pod'; bedIndex: number; slot: number }
   | { screen: 'editor'; bedIndex: number; starting: boolean; plan: Plan; isNew: boolean };
+
+const GARDEN: Route = { screen: 'garden' };
+
+function previous(route: Route): Route {
+  return route.screen === 'editor'
+    ? { screen: 'plans', bedIndex: route.bedIndex, starting: route.starting }
+    : GARDEN;
+}
 
 function withBed(beds: [Bed, Bed], index: number, bed: Bed): [Bed, Bed] {
   return index === 0 ? [bed, beds[1]] : [beds[0], bed];
@@ -46,11 +54,36 @@ export default function App() {
     calibrateNutrientSensor,
     setUserNutrientBaseline,
   } = useGarden();
-  const garden = state.phase === 'connected' ? state.garden : null;
+  const [route, setRoute] = useState<Route>(GARDEN);
+  const connectedGarden = state.phase === 'connected' ? state.garden : null;
+  const [lastGarden, setLastGarden] = useState(connectedGarden);
+  if (connectedGarden && connectedGarden !== lastGarden) {
+    setLastGarden(connectedGarden);
+    if (connectedGarden.id !== lastGarden?.id) {
+      setRoute(GARDEN);
+    }
+  }
+  // The plan editor and the pod screen only change what is on the phone. They
+  // stay open when the connection drops, so that nothing typed there is lost.
+  const editing = route.screen === 'editor' || route.screen === 'pod';
+  const garden = connectedGarden ?? (editing ? lastGarden : null);
   const device = garden ? { id: garden.id, series: garden.series } : null;
   const plans = usePlans(device);
   const pods = usePods(device);
-  const [route, setRoute] = useState<Route>({ screen: 'garden' });
+
+  const goBack = () => setRoute(previous);
+  // The back button and gesture of Android.
+  const canGoBack = garden !== null && route.screen !== 'garden';
+  useEffect(() => {
+    if (!canGoBack) {
+      return;
+    }
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setRoute(previous);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [canGoBack]);
 
   const connected = (garden: Garden) => {
     const userNutrientCalibration =
@@ -68,7 +101,7 @@ export default function App() {
           selectedKey={current?.key ?? null}
           onSelect={(plan) => {
             const apply = async (freshWater: boolean) => {
-              setRoute({ screen: 'garden' });
+              setRoute(GARDEN);
               const saved = await saveBeds(
                 withBed(garden.beds, bedIndex, {
                   startedAt: starting ? new Date() : bed.startedAt,
@@ -116,30 +149,28 @@ export default function App() {
               screen: 'editor',
               bedIndex,
               starting,
-              plan: newCustomPlan(Date.now().toString(36)),
+              plan: newCustomPlan(Date.now().toString(36), garden.series),
               isNew: true,
             })
           }
-          onBack={() => setRoute({ screen: 'garden' })}
+          onBack={goBack}
         />
       );
     }
     if (route.screen === 'editor') {
-      const { bedIndex, starting } = route;
-      const backToPlans = () => setRoute({ screen: 'plans', bedIndex, starting });
       return (
         <PlanEditorScreen
           plan={route.plan}
           isNew={route.isNew}
           onSave={(plan) => {
             plans.savePlan(plan);
-            backToPlans();
+            goBack();
           }}
           onDelete={(plan) => {
             plans.deletePlan(plan.key);
-            backToPlans();
+            goBack();
           }}
-          onBack={backToPlans}
+          onBack={goBack}
         />
       );
     }
@@ -158,9 +189,9 @@ export default function App() {
             types={plans.plans.filter((candidate) => candidate.builtIn)}
             onSave={(next) => {
               pods.setPod(bedIndex, slot, next);
-              setRoute({ screen: 'garden' });
+              goBack();
             }}
-            onBack={() => setRoute({ screen: 'garden' })}
+            onBack={goBack}
           />
         );
       }
@@ -203,8 +234,8 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
         <StatusBar style="auto" />
-        {state.phase === 'connected' ? (
-          connected(state.garden)
+        {garden ? (
+          connected(garden)
         ) : (
           <ScanScreen
             bluetoothOn={bluetoothOn}
