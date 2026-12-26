@@ -12,7 +12,7 @@ struct Status {
   float waterLevel = 0;
   float airTemperature = 0;
   float airHumidity = 0;
-  float waterTemperature = 0;
+  float waterTemperature = 0;  // no such sensor exists
   float factoryTds = 0;
   float userTds = 0;
 };

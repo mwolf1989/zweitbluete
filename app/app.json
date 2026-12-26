@@ -30,9 +30,6 @@
       "predictiveBackGestureEnabled": false,
       "versionCode": 5
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
     "plugins": [
       [
         "react-native-ble-plx",

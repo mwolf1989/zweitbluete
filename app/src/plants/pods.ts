@@ -1,7 +1,8 @@
 // What grows in each single plant pod. The device knows only its two beds, so
 // this lives on the phone. Light, water and fertiliser keep following the bed.
 import { Series } from '../protocol';
-import { builtInKey, Plan, programIdOf, progressImage, ImageKey, weeksSince } from './plans';
+import type { ImageKey } from './images';
+import { Plan, planOf, programIdOf, progressImage, weeksSince } from './plans';
 
 export type PodPlant = {
   // Free text; empty means the pod goes by the name of its plant type.
@@ -83,13 +84,6 @@ export type GrowingBedInfo = { plan: Plan; startedAt: Date };
 export type PodView =
   | { kind: 'empty' }
   | { kind: 'bed' | 'plant'; name: string; week: number; image: ImageKey; hasNote: boolean };
-
-function planOf(plans: Plan[], programId: number): Plan {
-  return (
-    plans.find((plan) => plan.key === builtInKey(programId)) ??
-    plans.find((plan) => plan.key === builtInKey(255))!
-  );
-}
 
 export function viewPod(pod: Pod | undefined, bed: GrowingBedInfo, plans: Plan[], now: Date): PodView {
   if (!pod) {

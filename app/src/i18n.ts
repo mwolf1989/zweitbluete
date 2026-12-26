@@ -68,7 +68,6 @@ const de = {
   ec_missing: 'Der Nährstoffsensor liefert keinen Wert. Hängt die Sonde im Wasser?',
   sensor_distance:
     'Der Sensor misst etwa {distance} cm bis zur Wasseroberfläche. Bei vollem Tank sind es {full} cm.',
-  sensor_no_reading: 'Noch kein Messwert.',
   sensor_air_missing: 'Der Luftsensor liefert keine Werte.',
   calibrate: 'Füllstand kalibrieren',
   calibrate_message:
@@ -262,7 +261,6 @@ const en: Record<Key, string> = {
   ec_missing: 'The nutrient sensor reports no value. Is the probe in the water?',
   sensor_distance:
     'The sensor measures about {distance} cm to the water surface. With a full tank it is {full} cm.',
-  sensor_no_reading: 'No reading yet.',
   sensor_air_missing: 'The air sensor reports no values.',
   calibrate: 'Calibrate water level',
   calibrate_message:
@@ -390,10 +388,6 @@ const en: Record<Key, string> = {
 const texts: Record<Language, Record<Key, string>> = { de, en };
 
 let language: Language = 'en';
-
-export function getLanguage(): Language {
-  return language;
-}
 
 export function setLanguage(next: Language): void {
   language = next;

@@ -18,8 +18,6 @@ export const CHARACTERISTIC = {
   sensorConfig: characteristic('4016'),
 } as const;
 
-export const DEVICE_NAME_PREFIX = 'smartGarten';
-
 export const MINUTES_PER_DAY = 24 * 60;
 
 // The device reports which product line it is. The original app calls 0

@@ -24,9 +24,6 @@ PLANT_SIZE = 512
 LIGHT_BACKGROUND = (243, 245, 240, 255)  # theme.background, light
 ICON_SIZE = 1024
 
-# Source file name -> asset name, where they differ.
-RENAMED = {"progess-4.png": "progress-4.png"}
-
 NOT_PLANTS = {"icon.png", "android-icon-foreground.png", "welcome.png"}
 
 
@@ -106,9 +103,8 @@ def main() -> None:
             image = remove_checkerboard(image)
             note = "  (checkerboard removed)"
         image = image.convert("RGBA").resize((PLANT_SIZE, PLANT_SIZE), Image.LANCZOS)
-        name = RENAMED.get(path.name, path.name)
-        image.save(PLANTS / name, optimize=True)
-        print(f"{path.name} -> assets/plants/{name}{note}")
+        image.save(PLANTS / path.name, optimize=True)
+        print(f"{path.name} -> assets/plants/{path.name}{note}")
 
     icon = Image.open(SOURCE / "icon.png").convert("RGB").resize((ICON_SIZE, ICON_SIZE), Image.LANCZOS)
     icon.save(ASSETS / "icon.png", optimize=True)

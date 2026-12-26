@@ -133,31 +133,27 @@ export function GardenScreen({
   const growing = beds.filter((bed) => bed !== null);
   // A nutrient value of 0 means the probe is dry or missing; then the
   // fertiliser advice falls back to the amounts per phase.
-  const reading = garden.status;
-  const readings = reading
-    ? availableReadings(reading, garden.sensorConfig)
-    : { air: false, water: false };
+  const status = garden.status;
+  const readings = availableReadings(status, garden.sensorConfig);
   const sensorBarMissing =
-    reading !== null &&
     garden.sensorConfig.airTemperatureHumidity > 0 &&
     garden.sensorConfig.waterLevel > 0 &&
     !readings.air &&
     !readings.water;
-  const ecReading = reading ? (reading.userEc > 0 ? reading.userEc : reading.factoryEc) : 0;
+  const ecReading = status.userEc > 0 ? status.userEc : status.factoryEc;
   const measuredEc = garden.sensorConfig.tds > 0 && ecReading > 0 ? ecReading : null;
   // Without a sensor bar the nutrient probe only matters if it still reads.
   const showNutrient = garden.sensorConfig.tds > 0 && (!sensorBarMissing || measuredEc !== null);
   const showSensorCard = !sensorBarMissing || showNutrient;
   const advice = careAdvice({
     beds: growing,
-    waterLevelPercent: reading && readings.water ? reading.waterLevelPercent : null,
+    waterLevelPercent: readings.water ? status.waterLevelPercent : null,
     ec: measuredEc,
     light: garden.light,
   });
-  const assessment =
-    garden.status && growing.length
-      ? assessReadings(growing[0].plan, growing[0].week, garden.status)
-      : null;
+  const assessment = growing.length
+    ? assessReadings(growing[0].plan, growing[0].week, status)
+    : null;
 
   const dirty = !sameLight(draft, garden.light);
   const startMinuteOfDay = draft.startHour * 60 + draft.startMinute;
@@ -181,7 +177,6 @@ export function GardenScreen({
     setSaving(false);
   };
 
-  const status = garden.status;
   const snoozed = isSnoozedAt(garden.light, now);
   const lightOn = !snoozed && isLightOnAt(garden.light, now) && garden.light.intensity > 0;
 
@@ -277,23 +272,23 @@ export function GardenScreen({
             <Tile
               theme={theme}
               label={t('tile_water')}
-              value={status && readings.water ? `${Math.round(status.waterLevelPercent)} %` : '–'}
+              value={readings.water ? `${Math.round(status.waterLevelPercent)} %` : '–'}
               level={readings.water ? assessment?.water : undefined}
             />
             <Tile
               theme={theme}
               label={t('tile_temperature')}
-              value={status && readings.air ? `${decimal(status.airTemperatureCelsius, 1)} °C` : '–'}
+              value={readings.air ? `${decimal(status.airTemperatureCelsius, 1)} °C` : '–'}
               level={readings.air ? assessment?.temperature : undefined}
             />
             <Tile
               theme={theme}
               label={t('tile_humidity')}
-              value={status && readings.air ? `${Math.round(status.humidityPercent)} %` : '–'}
+              value={readings.air ? `${Math.round(status.humidityPercent)} %` : '–'}
               level={readings.air ? assessment?.humidity : undefined}
             />
           </View>
-          {status && garden.sensorConfig.airTemperatureHumidity > 0 && !readings.air ? (
+          {garden.sensorConfig.airTemperatureHumidity > 0 && !readings.air ? (
             <Text style={[styles.note, { color: theme.muted }]}>{t('sensor_air_missing')}</Text>
           ) : null}
         </>
@@ -472,13 +467,11 @@ export function GardenScreen({
 
           {showNutrient ? (
             <>
-              {status ? (
-                <Text style={[styles.note, { color: theme.muted }]}>
-                  {measuredEc !== null
-                    ? t('ec_value', { value: Math.round(measuredEc) })
-                    : t('ec_missing')}
-                </Text>
-              ) : null}
+              <Text style={[styles.note, { color: theme.muted }]}>
+                {measuredEc !== null
+                  ? t('ec_value', { value: Math.round(measuredEc) })
+                  : t('ec_missing')}
+              </Text>
               {nutrientCalibration === 'idle' ? null : (
                 <Text
                   style={[
@@ -505,15 +498,13 @@ export function GardenScreen({
             </>
           ) : null}
 
-          {!sensorBarMissing && garden.sensorConfig.waterLevel > 0 && (!status || readings.water) ? (
+          {readings.water ? (
             <>
               <Text style={[styles.note, { color: theme.muted }]}>
-                {status
-                  ? t('sensor_distance', {
-                      distance: decimal(waterDistanceMm(status.waterLevelPercent) / 10, 1),
-                      full: decimal(waterDistanceMm(100) / 10, 1),
-                    })
-                  : t('sensor_no_reading')}
+                {t('sensor_distance', {
+                  distance: decimal(waterDistanceMm(status.waterLevelPercent) / 10, 1),
+                  full: decimal(waterDistanceMm(100) / 10, 1),
+                })}
               </Text>
               {calibration === 'idle' ? null : (
                 <Text

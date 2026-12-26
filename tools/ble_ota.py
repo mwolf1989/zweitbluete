@@ -58,15 +58,10 @@ def check_image(image: bytes) -> str:
 class SimulatedGarden:
     """Stand-in that follows BleOtaService::onWrite of firmware 1.10.0."""
 
-    mtu_size = 515
-
     def __init__(self) -> None:
         self.received = bytearray()
         self.size = self.parts = 0
         self.notify = lambda data: None
-
-    async def read_version(self) -> str:
-        return "simulated"
 
     async def subscribe(self, callback) -> None:
         self.notify = callback

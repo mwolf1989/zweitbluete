@@ -59,7 +59,7 @@ export default function App() {
       const { bedIndex, starting } = route;
       const bed = garden.beds[bedIndex];
       const current = starting ? null : plans.planForBed(bedIndex, bed.programId);
-      const factoryEc = garden.status?.factoryEc ?? 0;
+      const factoryEc = garden.status.factoryEc;
       return (
         <PlansScreen
           plans={plans}

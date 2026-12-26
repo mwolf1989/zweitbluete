@@ -65,7 +65,6 @@ void updateStatus() {
   take(humidity, sensors::airHasError(), next.airHumidity, "rel. humidity");
 
   if (needReinit) initSensors();
-  next.waterTemperature = 0;  // no such sensor exists
 
   float raw = sensors::tdsRaw(next.airTemperature);
   next.factoryTds = raw * factoryFactor;
@@ -131,22 +130,18 @@ void lightTask(void *) {
 }
 
 // One calibration at a time is handed to a short-lived task.
-struct Job {
-  std::function<void()> work;
-};
-
 void jobTask(void *argument) {
-  Job *job = static_cast<Job *>(argument);
-  job->work();
-  delete job;
+  auto *work = static_cast<std::function<void()> *>(argument);
+  (*work)();
+  delete work;
   vTaskDelete(nullptr);
 }
 
 void run(const char *name, std::function<void()> work) {
-  Job *job = new Job{std::move(work)};
+  auto *job = new std::function<void()>(std::move(work));
   if (xTaskCreatePinnedToCore(jobTask, name, 4096, job, 1, nullptr, 1) != pdPASS) {
     // No task, no calibration: run the tail so the caller is not left busy.
-    job->work();
+    (*job)();
     delete job;
   }
 }
