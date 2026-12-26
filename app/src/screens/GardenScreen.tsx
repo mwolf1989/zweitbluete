@@ -14,7 +14,7 @@ import {
   Level,
   phaseLabel,
   progressImage,
-  stageAt,
+  recommendedStage,
   weeksSince,
 } from '../plants/plans';
 import { PLANT_IMAGE } from '../plants/images';
@@ -131,11 +131,11 @@ export function GardenScreen({
     }
     const plan = plans.planForBed(index, bed.programId);
     const week = weeksSince(bed.startedAt, now);
-    return { plan, week, stage: stageAt(plan, week), startedAt: bed.startedAt };
+    return { plan, week, stage: recommendedStage(plan, week, garden.series), startedAt: bed.startedAt };
   });
   const growing = beds.filter((bed) => bed !== null);
-  // A nutrient value of 0 means the probe is dry or missing; then the
-  // fertiliser advice falls back to the amounts per phase.
+  // A nutrient value of 0 means the probe is dry or missing. Without it or
+  // without a water level the amounts per phase stand in for the advice.
   const status = garden.status;
   const readings = availableReadings(status, garden.sensorConfig);
   const sensorBarMissing =
@@ -391,7 +391,7 @@ export function GardenScreen({
                   <Text style={[styles.note, { color: theme.muted }]}>
                     {t('week_and_phase', { week: bed.week + 1, phase: phaseLabel(bed.stage.phase) })}
                   </Text>
-                  {measuredEc === null ? (
+                  {measuredEc === null || !readings.water ? (
                     <Text style={[styles.note, { color: theme.muted }]}>
                       {fertiliserHint(bed.stage)}
                       {hasFertiliserTable(garden.series) ? '' : ` ${t('fertiliser_estimate')}`}

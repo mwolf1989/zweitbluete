@@ -14,6 +14,7 @@ import {
   newCustomPlan,
   programImage,
   progressImage,
+  recommendedStage,
   stageAt,
   totalWeeks,
   weeksSince,
@@ -65,6 +66,18 @@ test('stage lookup clamps to the last stage', () => {
   assert.equal(stageAt(herbs, 3).phase, 'wachstum');
   assert.equal(stageAt(herbs, 4).phase, 'ernte');
   assert.equal(stageAt(herbs, 98).phase, 'ernte');
+});
+
+test('the standard series takes its light hours from its own table', () => {
+  const hours = (series: Series, programId: number, week: number) =>
+    recommendedStage(plan(series, programId), week, series).lightHours;
+  assert.equal(hours('E', 2, 2), 12);
+  assert.equal(hours('standard', 2, 2), 15);
+  assert.equal(hours('standard', 1, 8), 14);
+  // An own plan keeps the hours that were typed in.
+  const custom = newCustomPlan('x', 'standard');
+  custom.stages[0].lightHours = 9;
+  assert.equal(recommendedStage(custom, 0, 'standard').lightHours, 9);
 });
 
 test('weeks since start', () => {

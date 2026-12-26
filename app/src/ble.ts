@@ -1,5 +1,5 @@
 import { PermissionsAndroid, Platform } from 'react-native';
-import { BleManager, State } from 'react-native-ble-plx';
+import { BleErrorCode, BleManager, State } from 'react-native-ble-plx';
 
 import { base64ToBytes, bytesToBase64 } from './base64';
 import { SERVICE_UUID } from './protocol';
@@ -94,7 +94,13 @@ export async function connectToGarden(id: string): Promise<GardenConnection> {
     timeout: CONNECT_TIMEOUT_MS,
     ...(Platform.OS === 'android' ? { requestMTU: ANDROID_MTU } : null),
   });
-  await device.discoverAllServicesAndCharacteristics();
+  try {
+    await device.discoverAllServicesAndCharacteristics();
+  } catch (error) {
+    // A garden that stays connected cannot be found again.
+    await device.cancelConnection().catch(() => {});
+    throw error;
+  }
 
   return {
     async read(characteristic) {
@@ -113,8 +119,17 @@ export async function connectToGarden(id: string): Promise<GardenConnection> {
         SERVICE_UUID,
         characteristic,
         (error, result) => {
-          // Errors here mean the link dropped; onDisconnected reports that.
-          if (error || !result?.value) {
+          if (error) {
+            // onDisconnected reports a dropped link.
+            if (
+              error.errorCode !== BleErrorCode.DeviceDisconnected &&
+              error.errorCode !== BleErrorCode.OperationCancelled
+            ) {
+              console.warn(`No more notifications from ${characteristic}`, error);
+            }
+            return;
+          }
+          if (!result?.value) {
             return;
           }
           // A throw here would be uncaught and close the app in release

@@ -15,6 +15,7 @@ const int kLightPin = 19;
 const int kLightChannel = 0;
 const double kLightHz = 65000;
 const int kLightBits = 8;
+const uint32_t kLongestSnoozeSeconds = 24 * 3600;
 
 Status current;
 SemaphoreHandle_t statusLock;
@@ -105,7 +106,18 @@ void setLight(uint8_t duty) {
 void checkLight() {
   LightPlan plan = settings::lightPlan();
   uint32_t now = sensors::clockNow();
-  if (now < plan.snoozeUntil) {
+  // A clock that does not answer says nothing about the plan: leave the light
+  // as it is for a minute and keep trying to start the clock.
+  static uint32_t silentSeconds = 0;
+  if (now == 0 && sensors::hasClock()) {
+    if (++silentSeconds % 10 == 0) sensors::clockInit();
+    if (silentSeconds <= 60) return;
+  } else {
+    silentSeconds = 0;
+  }
+  // The apps pause for 30 minutes. A pause that ends much later is an old one
+  // seen by a clock that fell back.
+  if (now < plan.snoozeUntil && plan.snoozeUntil - now <= kLongestSnoozeSeconds) {
     setLight(0);
     return;
   }
@@ -200,8 +212,8 @@ void calibrateFillLevel(std::function<void()> done) {
       // initSensors() below gives it back to the sensor.
       log_e("water level calibration failed, keeping the old offset");
     }
-    done();
     initSensors();
+    done();
   });
 }
 

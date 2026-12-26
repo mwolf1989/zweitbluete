@@ -33,7 +33,9 @@ import {
   encodeSensorBar,
   FILL_CALIBRATION_RUNNING,
   FILL_CALIBRATION_START,
+  firmwareOutdated,
   GardenStatus,
+  isSnoozedAt,
   LightSchedule,
   REFERENCE_SOLUTION_EC,
   SensorBar,
@@ -71,6 +73,11 @@ function describe(error: unknown): string {
   return t('error', { message: error instanceof Error ? error.message : String(error) });
 }
 
+// The last garden only serves to reconnect; losing it is not worth a message.
+function warnStorage(error: unknown) {
+  console.warn('Could not access the last garden', error);
+}
+
 export function useGarden() {
   const [bluetooth, setBluetooth] = useState<BluetoothState>('off');
   const [permission, setPermission] = useState<boolean | null>(null);
@@ -88,7 +95,7 @@ export function useGarden() {
   useEffect(() => {
     AsyncStorage.getItem(LAST_DEVICE_KEY).then((id) => {
       lastDeviceId.current = id;
-    });
+    }, warnStorage);
   }, []);
 
   useEffect(() => watchBluetoothState(setBluetooth), []);
@@ -153,11 +160,16 @@ export function useGarden() {
     setNutrientCalibration('idle');
     nutrientCalibrating.current = false;
     setState({ phase: 'connecting', name: found.name });
+    let firmware = '';
     try {
       const link =
         found.id === DEMO_GARDEN_ID ? await connectToDemoGarden() : await connectToGarden(found.id);
       connection.current = link;
       link.onDisconnected(() => {
+        // The event can arrive after another garden has been connected.
+        if (connection.current !== link) {
+          return;
+        }
         connection.current = null;
         setState({ phase: 'scanning', found: [] });
       });
@@ -166,21 +178,28 @@ export function useGarden() {
       // set on every connection before anything depends on the schedule.
       await link.write(CHARACTERISTIC.time, encodeDeviceTime(new Date()));
 
+      firmware = decodeFirmwareVersion(await link.read(CHARACTERISTIC.firmware));
       const garden: Garden = {
         id: found.id,
         name: found.name,
-        firmware: decodeFirmwareVersion(await link.read(CHARACTERISTIC.firmware)),
+        firmware,
         beds: decodeGardenInfo(await link.read(CHARACTERISTIC.gardenInfo)),
         sensorConfig: decodeSensorConfig(await link.read(CHARACTERISTIC.sensorConfig)),
         series: decodeSeries(await link.read(CHARACTERISTIC.series)),
         light: decodeLight(await link.read(CHARACTERISTIC.light)),
         status: decodeStatus(await link.read(CHARACTERISTIC.status)),
       };
+      // The device keeps a pause that is over. If its clock ever fell back, the
+      // lamp would stay dark until that old time comes round again.
+      if (garden.light.snoozeUntil > 0 && !isSnoozedAt(garden.light, new Date())) {
+        garden.light = { ...garden.light, snoozeUntil: 0 };
+        await link.write(CHARACTERISTIC.light, encodeLight(garden.light));
+      }
       setState({ phase: 'connected', garden });
 
       if (found.id !== DEMO_GARDEN_ID) {
         lastDeviceId.current = found.id;
-        AsyncStorage.setItem(LAST_DEVICE_KEY, found.id);
+        AsyncStorage.setItem(LAST_DEVICE_KEY, found.id).catch(warnStorage);
         scheduleReminder().catch((reminderError) =>
           console.warn('Could not schedule the reminder', reminderError),
         );
@@ -222,7 +241,12 @@ export function useGarden() {
       const link = connection.current;
       connection.current = null;
       link?.disconnect().catch(() => {});
-      setError(describe(connectError));
+      // Nobody knows how firmware before 1.10 answers; say so if it fails here.
+      setError(
+        firmwareOutdated(firmware)
+          ? `${t('firmware_outdated_connect', { version: firmware })} ${describe(connectError)}`
+          : describe(connectError),
+      );
       setState({ phase: 'scanning', found: [] });
     }
   }, []);
@@ -235,7 +259,7 @@ export function useGarden() {
     // demo says nothing about the real garden.
     if (connectedId !== DEMO_GARDEN_ID) {
       lastDeviceId.current = null;
-      AsyncStorage.removeItem(LAST_DEVICE_KEY);
+      AsyncStorage.removeItem(LAST_DEVICE_KEY).catch(warnStorage);
     }
     setState({ phase: 'scanning', found: [] });
     await link?.disconnect().catch(() => {});

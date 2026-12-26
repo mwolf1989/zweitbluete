@@ -13,6 +13,8 @@ void begin(uint8_t timeSensorType, uint8_t airSensorType);
 
 // --- clock ---------------------------------------------------------------
 void clockInit();
+// Whether the sensor config names a clock at all.
+bool hasClock();
 // Unix seconds as stored in the chip, 0 when there is no working clock.
 uint32_t clockNow();
 void clockSet(uint32_t unixSeconds);

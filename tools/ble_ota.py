@@ -145,6 +145,10 @@ async def send(garden, image: bytes, block: int, response: bool) -> None:
             print("\nupdate aborted on the device; the running firmware is untouched", flush=True)
         except Exception as error:
             print(f"\ncould not send the abort: {error}", flush=True)
+        # Vendor 1.10.0 keeps its sensors and light plan paused after an abort.
+        print("Unplug the garden and plug it in again, or the light plan and the sensors may stand still.\n"
+              "The other slot now holds an incomplete firmware: there is no way back until an image "
+              "has been sent completely.", flush=True)
         raise
 
     answer = await next_status(statuses, set(), 90)
@@ -218,6 +222,9 @@ async def main() -> None:
             sys.exit("refusing: the device is not running vendor 1.10.0, so this image would replace "
                      "the vendor copy in the other slot. Send the vendor image first, or pass "
                      "--overwrite-vendor-slot")
+        if is_vendor and running != "1.10.0":
+            print("note       the other slot normally still holds the vendor firmware; "
+                  "'ble_maintenance.py other-slot' returns to it without sending anything")
         if not args.write:
             print("nothing written; pass --write to send the image")
             return

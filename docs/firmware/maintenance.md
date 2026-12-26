@@ -59,15 +59,17 @@ Gewollt, alle zugunsten der Robustheit:
 
 - Bluetooth und Update-Dienst starten vor den Sensoren.
 - Ein abgebrochenes Update (`fd` oder Verbindungsabbruch) gibt Sensoren und
-  Lichtplan wieder frei.
+  Lichtplan wieder frei. Beim Hersteller bleiben sie bis zum Neustart stehen.
 - Eine misslungene Kalibrierung (Sensor antwortet nicht, Sonde trocken) lässt
   den alten Wert stehen. Das Protokoll kann den Fehlschlag nicht melden.
-  Beim Hersteller bleiben sie bis zum Neustart stehen.
 - Ein Luftsensor, der nicht antwortet, kostet 50 ms statt rund 1 s je Register.
 - Die Uhr wird höchstens fünfmal neu angeworfen statt endlos.
 - Die Füllstand-Kalibrierung wartet jede der zehn Messungen ab. Der Hersteller
   liest sofort und mittelt so neun frische Werte und einen alten.
-- Antwortet die Uhr nicht, gilt Zeit 0 statt eines zufälligen Datums.
+- Antwortet die Uhr nicht, gilt Zeit 0 statt eines zufälligen Datums. Das Licht
+  bleibt dann eine Minute lang, wie es ist, und die Uhr wird neu angeworfen.
+- Eine Lichtpause, die mehr als 24 Stunden in der Zukunft endet, gilt als alt
+  und wird übergangen. Sonst bliebe das Licht aus, wenn die Uhr zurückfällt.
 - Lichtplan und Baureihe liegen im Arbeitsspeicher und werden nicht jede
   Sekunde aus dem Flash gelesen.
 - Die Version in `4000` lautet `1.11.0`.
