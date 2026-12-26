@@ -133,6 +133,9 @@ Layout (belegt, Disassembly von `BleLightStatusService::onWrite` bei
 (`Turn lights off. Reason: Snooze`); danach gilt wieder der Zeitplan, den die
 Firmware über `gmtime` gegen die Geräteuhr prüft. 0 beendet die Pause. Der
 Wert wird nach Ablauf nicht zurückgesetzt. Die Original-App pausierte 30 min.
+
+Eine Dauer von 0 heißt für die Firmware „immer an“, nicht „aus“. Zweitblüte
+schreibt deshalb mindestens 30 min und zeigt eine gespeicherte 0 als 24 h.
 Gerätetest mit 40 s Pause (`captures/2026-11-15-snooze-test-2.txt`): Lampe
 ging aus und nach Ablauf von selbst wieder an, Original wiederhergestellt.
 Damit am Gerät bestätigt.
