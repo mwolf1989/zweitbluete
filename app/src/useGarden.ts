@@ -53,7 +53,7 @@ export type Garden = {
   sensorConfig: SensorConfig;
   series: Series;
   light: LightSchedule;
-  status: GardenStatus | null;
+  status: GardenStatus;
 };
 
 export type GardenState =

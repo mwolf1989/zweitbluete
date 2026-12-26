@@ -1,9 +1,7 @@
 import { ImageSourcePropType } from 'react-native';
 
-import { ImageKey } from './plans';
-
 // Sources are prepared from ../../../images by tools/prepare_images.py.
-export const PLANT_IMAGE: Record<ImageKey, ImageSourcePropType> = {
+export const PLANT_IMAGE = {
   'progress-0': require('../../assets/plants/progress-0.png'),
   'progress-1': require('../../assets/plants/progress-1.png'),
   'progress-2': require('../../assets/plants/progress-2.png'),
@@ -22,4 +20,6 @@ export const PLANT_IMAGE: Record<ImageKey, ImageSourcePropType> = {
   'program-chilis': require('../../assets/plants/program-chilis.png'),
   'program-lettuce-herbs': require('../../assets/plants/program-lettuce-herbs.png'),
   'program-general': require('../../assets/plants/program-general.png'),
-};
+} satisfies Record<string, ImageSourcePropType>;
+
+export type ImageKey = keyof typeof PLANT_IMAGE;

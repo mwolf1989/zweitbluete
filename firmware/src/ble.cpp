@@ -464,7 +464,6 @@ void begin() {
   BLEAdvertising *advertising = BLEDevice::getAdvertising();
   advertising->addServiceUUID(kService);
   advertising->setScanResponse(true);
-  advertising->setMinPreferred(0x06);
   advertising->setMinPreferred(0x12);
   BLEDevice::startAdvertising();
   log_i("advertising as %s", name);

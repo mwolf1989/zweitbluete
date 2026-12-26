@@ -1,5 +1,6 @@
 // Plant programs. Built-in data is extracted from the original app's bundled
 // databases by ../../../tools/extract_plantdb.py into programs.json.
+import type { ImageKey } from './images';
 import { spoons, t } from '../i18n';
 import { Series } from '../protocol';
 import database from './programs.json';
@@ -66,6 +67,13 @@ export function builtInKey(programId: number): string {
 // general program; which custom plan it is lives on the phone.
 export function programIdOf(plan: Plan): number {
   return plan.builtIn ? Number(plan.key.slice('builtin:'.length)) : GENERAL_PROGRAM_ID;
+}
+
+export function planOf(plans: Plan[], programId: number): Plan {
+  return (
+    plans.find((plan) => plan.key === builtInKey(programId)) ??
+    plans.find((plan) => plan.key === builtInKey(GENERAL_PROGRAM_ID))!
+  );
 }
 
 export function builtInPlans(series: Series): Plan[] {
@@ -149,25 +157,6 @@ export function assessReadings(
     humidity: assess(readings.humidityPercent, row.humidityPercent),
   };
 }
-
-export type ImageKey =
-  | 'progress-0'
-  | 'progress-1'
-  | 'progress-2'
-  | 'progress-3'
-  | 'progress-4'
-  | 'progress-tomato-unripe'
-  | 'progress-tomato-ripe'
-  | 'progress-chili-unripe'
-  | 'progress-chili-ripe'
-  | 'program-basil'
-  | 'program-herbs'
-  | 'program-lettuce'
-  | 'program-vegetables'
-  | 'program-tomatoes'
-  | 'program-chilis'
-  | 'program-lettuce-herbs'
-  | 'program-general';
 
 const PROGRAM_IMAGE: Record<number, ImageKey> = {
   1: 'program-basil',

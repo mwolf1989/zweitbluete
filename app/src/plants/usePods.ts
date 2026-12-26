@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { DEMO_GARDEN_ID, demoPods } from '../demo';
 import { Series } from '../protocol';
@@ -30,15 +30,12 @@ export function usePods(device: { id: string; series: Series } | null) {
   const deviceId = device?.id ?? '';
   const garden = podsOf(stored, deviceId);
 
-  const update = useCallback(
-    (change: (current: GardenPods) => GardenPods) =>
-      setStored((current) => {
-        const next = { ...current, [deviceId]: change(podsOf(current, deviceId)) };
-        AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        return next;
-      }),
-    [deviceId],
-  );
+  const update = (change: (current: GardenPods) => GardenPods) =>
+    setStored((current) => {
+      const next = { ...current, [deviceId]: change(podsOf(current, deviceId)) };
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
 
   return {
     count: podCount(device?.series ?? 'standard', garden.count),

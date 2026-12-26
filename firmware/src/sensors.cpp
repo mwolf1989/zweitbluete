@@ -18,22 +18,15 @@ struct BusLock {
   ~BusLock() { xSemaphoreGive(bus); }
 };
 
-// Requests can arrive over Bluetooth before begin() has run.
-bool started() { return bus != nullptr; }
-
 uint8_t timeType = 1;
 uint8_t airType = 2;
 
 // --- plain 8-bit register devices (clock, air sensors) ---------------------
 
-// Without a stop the bus driver only queues the bytes and answers
-// "continue" (7); they go out with the read that follows.
-bool sent(uint8_t result, bool stop) { return result == 0 || (!stop && result == 7); }
-
 bool readRegisters(uint8_t address, uint8_t reg, uint8_t *out, size_t count, bool stop = true) {
   Wire.beginTransmission(address);
   Wire.write(reg);
-  if (!sent(Wire.endTransmission(stop), stop)) return false;
+  if (Wire.endTransmission(stop) != 0) return false;
   if (Wire.requestFrom(address, uint8_t(count)) != count) return false;
   for (size_t i = 0; i < count; i++) out[i] = Wire.read();
   return true;
@@ -222,7 +215,7 @@ bool rangeRead(uint16_t reg, uint8_t &value) {
   Wire.beginTransmission(kRange);
   Wire.write(reg >> 8);
   Wire.write(reg & 0xFF);
-  if (!sent(Wire.endTransmission(false), false)) return false;
+  if (Wire.endTransmission(false) != 0) return false;
   if (Wire.requestFrom(kRange, uint8_t(1)) != 1) return false;
   value = Wire.read();
   return true;
@@ -262,7 +255,6 @@ void begin(uint8_t timeSensorType, uint8_t airSensorType) {
 void clockInit() {
   if (timeType == 0) return;
   BusLock lock;
-  Wire.setClock(kBusHz);
   Wire.beginTransmission(kClock);
   if (Wire.endTransmission() != 0) {
     log_e("clock chip does not answer");
@@ -292,7 +284,7 @@ void clockInit() {
 }
 
 uint32_t clockNow() {
-  if (timeType == 0 || !clockReady) return 0;
+  if (!clockReady) return 0;
   uint8_t b[7];
   {
     BusLock lock;
@@ -314,7 +306,7 @@ uint32_t clockNow() {
 }
 
 void clockSet(uint32_t unixSeconds) {
-  if (!started() || timeType == 0 || !clockReady) {
+  if (!clockReady) {
     log_e("no clock to set");
     return;
   }
@@ -443,7 +435,6 @@ float waterLevelPercent() {
 }
 
 float waterLevelCalibrate() {
-  if (!started()) return 0;
   BusLock lock;
   rangeWrite(0x0015, 0x07);
   rangeWrite(0x0024, 0x00);

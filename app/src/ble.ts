@@ -11,7 +11,6 @@ const ANDROID_MTU = 512;
 export type FoundGarden = {
   id: string;
   name: string;
-  rssi: number | null;
 };
 
 export type GardenConnection = {
@@ -55,7 +54,6 @@ export function scanForGardens(
       onFound({
         id: device.id,
         name: device.localName ?? device.name ?? 'smartGarten',
-        rssi: device.rssi,
       });
     }
   });
