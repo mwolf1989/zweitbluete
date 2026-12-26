@@ -273,6 +273,9 @@ Offen: die Länge der Pause zwischen den Blöcken.
     und erklärt damit das vorhandene Wasser zum Ausgangswert; beim Zurücksetzen
     eines Beets schreibt sie `03`. Nur ab Firmware 1.6. Liegt der Werkswert vor
     dem Start schon bei 530 oder mehr, warnt sie vor hartem Wasser.
+  - **Zweitblüte** fragt vor dem Start, ob das Wasser frisch ist, und schreibt
+    530 nur dann. `03` schreibt sie erst, wenn kein Beet mehr läuft, weil sich
+    alle Beete einen Tank teilen.
 - Zustand aller drei Kalibrierungen: Byte 0 = `00` heißt bereit, jeder andere
   Wert heißt, dass die Kalibrierung läuft (Original-App).
 

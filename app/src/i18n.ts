@@ -89,6 +89,11 @@ const de = {
   nutrient_calibration_running: 'Kalibriere den Nährstoffsensor …',
   nutrient_calibration_done: 'Nährstoffsensor kalibriert.',
   nutrient_calibration_failed: 'Die Kalibrierung hat nicht geantwortet. Bitte versuch es noch einmal.',
+  fresh_water_title: 'Ist das Wasser im Tank frisch?',
+  fresh_water_message:
+    'Frisch heißt: gerade gewechselt und noch ohne Dünger. Dann stellt die App den Nährstoffsensor auf dieses Wasser ein. Ist schon Dünger drin, bleibt die Einstellung, wie sie ist.',
+  fresh_water_yes: 'Ja, frisch',
+  fresh_water_no: 'Nein',
   hard_water_title: 'Dein Wasser ist ziemlich hart',
   hard_water_message:
     'Es hat schon ohne Dünger einen hohen Nährstoffwert. Das kann das Wachstum bremsen. Regenwasser, stilles Mineralwasser oder gefiltertes Wasser eignen sich besser.',
@@ -282,6 +287,11 @@ const en: Record<Key, string> = {
   nutrient_calibration_running: 'Calibrating the nutrient sensor …',
   nutrient_calibration_done: 'Nutrient sensor calibrated.',
   nutrient_calibration_failed: 'The calibration did not respond. Please try again.',
+  fresh_water_title: 'Is the water in the tank fresh?',
+  fresh_water_message:
+    'Fresh means just changed, with no fertiliser added yet. The app then sets the nutrient sensor to this water. If it already contains fertiliser, the setting stays as it is.',
+  fresh_water_yes: 'Yes, fresh',
+  fresh_water_no: 'No',
   hard_water_title: 'Your water is rather hard',
   hard_water_message:
     'It already has a high nutrient value without fertiliser. That can slow growth. Rain water, still mineral water or filtered water work better.',

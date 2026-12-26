@@ -67,31 +67,47 @@ export default function App() {
           starting={starting}
           selectedKey={current?.key ?? null}
           onSelect={(plan) => {
-            const apply = async () => {
-              plans.assign(bedIndex, plan.key);
+            const apply = async (freshWater: boolean) => {
               setRoute({ screen: 'garden' });
-              const saved = saveBeds(
+              const saved = await saveBeds(
                 withBed(garden.beds, bedIndex, {
                   startedAt: starting ? new Date() : bed.startedAt,
                   programId: programIdOf(plan),
                 }),
               );
-              if (starting && factoryEc > 0 && userNutrientCalibration) {
-                setUserNutrientBaseline(true);
+              if (!saved) {
+                return;
               }
-              if ((await saved) && starting) {
+              plans.assign(bedIndex, plan.key);
+              if (starting) {
                 pods.clearBed(bedIndex);
+              }
+              if (freshWater) {
+                setUserNutrientBaseline(true);
               }
             };
             // As in the original app: water that already reads high before any
             // fertiliser is added gets a warning first.
-            if (starting && userNutrientCalibration && factoryEc >= BED_START_EC) {
+            const applyWithFreshWater = () => {
+              if (factoryEc < BED_START_EC) {
+                apply(true);
+                return;
+              }
               Alert.alert(t('hard_water_title'), t('hard_water_message'), [
                 { text: t('cancel'), style: 'cancel' },
-                { text: t('hard_water_confirm'), onPress: apply },
+                { text: t('hard_water_confirm'), onPress: () => apply(true) },
+              ]);
+            };
+            // The beds share one tank. Only fresh water may become the starting
+            // value; fertilised water would read far too low from then on.
+            if (starting && userNutrientCalibration && factoryEc > 0) {
+              Alert.alert(t('fresh_water_title'), t('fresh_water_message'), [
+                { text: t('cancel'), style: 'cancel' },
+                { text: t('fresh_water_no'), onPress: () => apply(false) },
+                { text: t('fresh_water_yes'), onPress: applyWithFreshWater },
               ]);
             } else {
-              apply();
+              apply(false);
             }
           }}
           onEdit={(plan) => setRoute({ screen: 'editor', bedIndex, starting, plan, isNew: false })}
@@ -168,12 +184,14 @@ export default function App() {
           saveBeds(withBed(garden.beds, bedIndex, { ...garden.beds[bedIndex], startedAt }))
         }
         onEmptyBed={async (bedIndex) => {
-          const saved = saveBeds(withBed(garden.beds, bedIndex, { startedAt: null, programId: 0 }));
-          if (userNutrientCalibration) {
-            setUserNutrientBaseline(false);
+          const beds = withBed(garden.beds, bedIndex, { startedAt: null, programId: 0 });
+          if (!(await saveBeds(beds))) {
+            return;
           }
-          if (await saved) {
-            pods.clearBed(bedIndex);
+          pods.clearBed(bedIndex);
+          // A bed that is still growing needs the starting value of the tank.
+          if (userNutrientCalibration && beds.every((bed) => bed.startedAt === null)) {
+            setUserNutrientBaseline(false);
           }
         }}
         onDisconnect={disconnect}

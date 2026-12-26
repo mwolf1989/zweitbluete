@@ -294,7 +294,7 @@ export function useGarden() {
   }, [nutrientCalibration]);
 
   // At bed start the original app declares the water at hand to be the
-  // starting value; emptying a bed undoes that.
+  // starting value; emptying the last bed undoes that.
   const setUserNutrientBaseline = useCallback(async (active: boolean) => {
     const link = connection.current;
     if (!link) {
