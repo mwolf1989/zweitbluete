@@ -2,7 +2,7 @@
 // light schedule and the plans of the growing beds. The water and fertiliser
 // formulas are the original app's, read from its decompiled code.
 import { decimal, litres, spoons, t } from '../i18n';
-import { LightSchedule } from '../protocol';
+import { lightMinutesPerDay, LightSchedule } from '../protocol';
 import { assess, ecRanges, Plan, PlanStage, waterRanges } from './plans';
 
 export type Urgency = 'info' | 'soon' | 'now';
@@ -99,7 +99,7 @@ export function careAdvice(input: {
   items.push({ topic: 'water', urgency: 'info', text: t(`water_${first.stage.phase}`) });
 
   const recommendedHours = Math.max(...beds.map((bed) => bed.stage.lightHours));
-  const setHours = light.durationMinutes / 60;
+  const setHours = lightMinutesPerDay(light) / 60;
   if (Math.abs(setHours - recommendedHours) >= 1) {
     items.push({
       topic: 'light',

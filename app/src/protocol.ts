@@ -21,6 +21,7 @@ export const CHARACTERISTIC = {
 export const DEVICE_NAME_PREFIX = 'smartGarten';
 
 export const MINUTES_PER_DAY = 24 * 60;
+const MIN_LIGHT_MINUTES = 30;
 
 // The device reports which product line it is. The original app calls 0
 // "Standard_X" (the models with a sensor bar), 1 "S" and 2 "E", and picks its
@@ -310,9 +311,22 @@ export function lightEndMinuteOfDay(light: LightSchedule): number {
   return (light.startHour * 60 + light.startMinute + light.durationMinutes) % MINUTES_PER_DAY;
 }
 
+// The firmware reads a stored duration of 0 as "always on", not as "off".
+export function lightMinutesPerDay(light: LightSchedule): number {
+  return light.durationMinutes || MINUTES_PER_DAY;
+}
+
+// Never yields 0, so the stepper cannot turn "shorter" into "always on".
+export function shiftedLightDuration(light: LightSchedule, delta: number): number {
+  return Math.min(
+    MINUTES_PER_DAY - 1,
+    Math.max(MIN_LIGHT_MINUTES, lightMinutesPerDay(light) + delta),
+  );
+}
+
 export function isLightOnAt(light: LightSchedule, now: Date): boolean {
   const start = light.startHour * 60 + light.startMinute;
   const minuteOfDay = now.getHours() * 60 + now.getMinutes();
   const elapsed = (minuteOfDay - start + MINUTES_PER_DAY) % MINUTES_PER_DAY;
-  return elapsed < light.durationMinutes;
+  return elapsed < lightMinutesPerDay(light);
 }
