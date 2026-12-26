@@ -1,7 +1,7 @@
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { APP_VERSION } from '../appVersion';
-import { FoundGarden } from '../ble';
+import { FoundGarden, SCAN_NEEDS_LOCATION } from '../ble';
 import { TextButton } from '../components';
 import { demoGarden } from '../demo';
 import { t } from '../i18n';
@@ -30,7 +30,7 @@ export function ScanScreen({
 
   let hint: string;
   if (permitted === false) {
-    hint = t('scan_no_permission');
+    hint = t(SCAN_NEEDS_LOCATION ? 'scan_no_location' : 'scan_no_permission');
   } else if (!bluetoothOn) {
     hint = t('scan_bluetooth_off');
   } else if (connectingTo) {

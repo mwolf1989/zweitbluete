@@ -7,6 +7,13 @@ import { SERVICE_UUID } from './protocol';
 export const manager = new BleManager();
 
 const ANDROID_MTU = 512;
+// iOS keeps trying forever otherwise.
+const CONNECT_TIMEOUT_MS = 20000;
+
+// Before Android 12 a Bluetooth scan needs the location permission instead.
+export const SCAN_NEEDS_LOCATION = Platform.OS === 'android' && Platform.Version < 31;
+
+export type BluetoothState = 'on' | 'off' | 'unauthorized';
 
 export type FoundGarden = {
   id: string;
@@ -21,23 +28,40 @@ export type GardenConnection = {
   disconnect(): Promise<void>;
 };
 
+// iOS asks by itself and reports a refusal as a Bluetooth state.
+const ANDROID_PERMISSIONS = SCAN_NEEDS_LOCATION
+  ? [PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION]
+  : [PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN, PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT];
+
 export async function requestBluetoothPermission(): Promise<boolean> {
   if (Platform.OS !== 'android') {
     return true;
   }
-  const permissions =
-    Platform.Version >= 31
-      ? [
-          PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
-          PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
-        ]
-      : [PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION];
-  const result = await PermissionsAndroid.requestMultiple(permissions);
-  return permissions.every((permission) => result[permission] === PermissionsAndroid.RESULTS.GRANTED);
+  const result = await PermissionsAndroid.requestMultiple(ANDROID_PERMISSIONS);
+  return ANDROID_PERMISSIONS.every(
+    (permission) => result[permission] === PermissionsAndroid.RESULTS.GRANTED,
+  );
 }
 
-export function watchBluetoothState(listener: (poweredOn: boolean) => void): () => void {
-  const subscription = manager.onStateChange((state) => listener(state === State.PoweredOn), true);
+// Looks without asking, for a permission granted in the settings meanwhile.
+export async function hasBluetoothPermission(): Promise<boolean> {
+  if (Platform.OS !== 'android') {
+    return true;
+  }
+  const granted = await Promise.all(
+    ANDROID_PERMISSIONS.map((permission) => PermissionsAndroid.check(permission)),
+  );
+  return granted.every(Boolean);
+}
+
+export function watchBluetoothState(listener: (state: BluetoothState) => void): () => void {
+  const subscription = manager.onStateChange((state) => {
+    if (state === State.Unauthorized) {
+      listener('unauthorized');
+    } else {
+      listener(state === State.PoweredOn ? 'on' : 'off');
+    }
+  }, true);
   return () => subscription.remove();
 }
 
@@ -66,10 +90,10 @@ export async function connectToGarden(id: string): Promise<GardenConnection> {
   // Android keeps the 23-byte default MTU unless asked, which cuts
   // notifications to 20 bytes; the status alone has 24. The original app
   // requests a larger MTU right after connecting, too. iOS negotiates it itself.
-  const device = await manager.connectToDevice(
-    id,
-    Platform.OS === 'android' ? { requestMTU: ANDROID_MTU } : undefined,
-  );
+  const device = await manager.connectToDevice(id, {
+    timeout: CONNECT_TIMEOUT_MS,
+    ...(Platform.OS === 'android' ? { requestMTU: ANDROID_MTU } : null),
+  });
   await device.discoverAllServicesAndCharacteristics();
 
   return {

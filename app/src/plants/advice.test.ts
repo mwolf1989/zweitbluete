@@ -113,6 +113,14 @@ test('with two beds the lower nutrient target counts', () => {
   assert.equal(items.find((item) => item.topic === 'fertiliser'), undefined);
 });
 
+test('an almost empty tank gets no advice to add 0 spoons', () => {
+  const fertiliser = (level: number, ec: number) =>
+    advise([bed(7, 3)], level, ec).find((item) => item.topic === 'fertiliser')?.text;
+  assert.equal(fertiliser(5, 600), undefined);
+  assert.equal(fertiliser(0, 2500), fertiliser(90, 2500));
+  assert.match(fertiliser(0, 2500)!, /zu stark/);
+});
+
 test('water comes before fertiliser when both are due', () => {
   const items = advise([bed(7, 3)], 60, 800);
   assert.deepEqual(

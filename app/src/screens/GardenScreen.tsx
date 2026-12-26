@@ -116,9 +116,10 @@ export function GardenScreen({
   const [saving, setSaving] = useState(false);
   const [sensorBarChanged, setSensorBarChanged] = useState(false);
 
-  // Reset the draft when the device reports a new stored schedule.
+  // Reset the draft when the device reports a new stored schedule. A pause
+  // leaves the schedule as it is, and with it the draft.
   const [storedLight, setStoredLight] = useState(garden.light);
-  if (storedLight !== garden.light) {
+  if (!sameLight(storedLight, garden.light)) {
     setStoredLight(garden.light);
     setDraft(garden.light);
   }
@@ -173,7 +174,7 @@ export function GardenScreen({
 
   const save = async () => {
     setSaving(true);
-    await onSaveLight(draft);
+    await onSaveLight({ ...draft, snoozeUntil: garden.light.snoozeUntil });
     setSaving(false);
   };
 

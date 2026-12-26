@@ -164,13 +164,16 @@ export function decodeStatus(bytes: Uint8Array): GardenStatus {
   expectLength('status', bytes, 24);
   const data = view(bytes);
   const float = (index: number) => data.getFloat32(index * 4, false);
+  // A calibration on a dry probe leaves an infinite factor behind, and every
+  // reading after it is infinite or not a number. 0 stands for no value.
+  const nutrients = (index: number) => (Number.isFinite(float(index)) ? float(index) : 0);
   return {
     waterLevelPercent: float(0),
     airTemperatureCelsius: float(1),
     humidityPercent: float(2),
     waterTemperatureCelsius: float(3),
-    factoryEc: float(4),
-    userEc: float(5),
+    factoryEc: nutrients(4),
+    userEc: nutrients(5),
   };
 }
 
@@ -316,10 +319,10 @@ export function lightMinutesPerDay(light: LightSchedule): number {
 
 // Never yields 0, so the stepper cannot turn "shorter" into "always on".
 export function shiftedLightDuration(light: LightSchedule, delta: number): number {
-  return Math.min(
-    MINUTES_PER_DAY - 1,
-    Math.max(MIN_LIGHT_MINUTES, lightMinutesPerDay(light) + delta),
-  );
+  const next = lightMinutesPerDay(light) + delta;
+  // Back onto the grid of steps, which the maximum of 23:59 h is not on.
+  const steps = delta < 0 ? Math.ceil(next / -delta) : Math.floor(next / delta);
+  return Math.min(MINUTES_PER_DAY - 1, Math.max(MIN_LIGHT_MINUTES, steps * Math.abs(delta)));
 }
 
 export function isLightOnAt(light: LightSchedule, now: Date): boolean {

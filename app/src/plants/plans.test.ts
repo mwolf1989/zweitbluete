@@ -107,20 +107,23 @@ test('progress image follows the original week mapping', () => {
   assert.equal(progressImage(tomatoes, 40), 'progress-tomato-ripe');
   assert.equal(progressImage(plan('E', 6), 16), 'progress-chili-ripe');
   assert.equal(progressImage(plan('E', 7), 98), 'progress-4');
-  assert.equal(progressImage(newCustomPlan('x'), 3), 'progress-3');
+  assert.equal(progressImage(newCustomPlan('x', 'standard'), 3), 'progress-3');
 });
 
 test('program image per plan', () => {
   assert.equal(programImage(plan('E', 1)), 'program-basil');
   assert.equal(programImage(plan('S', 7)), 'program-lettuce-herbs');
-  assert.equal(programImage(newCustomPlan('x')), 'program-general');
+  assert.equal(programImage(newCustomPlan('x', 'standard')), 'program-general');
 });
 
 test('a new custom plan starts from the general program', () => {
-  const custom = newCustomPlan('abc');
+  const custom = newCustomPlan('abc', 'E');
   assert.equal(custom.key, 'custom:abc');
   assert.equal(custom.builtIn, false);
   assert.deepEqual(custom.stages, plan('E', 255).stages);
+  // The S has a smaller tank and needs half the fertiliser.
+  assert.equal(newCustomPlan('abc', 'S').stages[1].spoonsPerWeek, 1.5);
+  assert.equal(custom.stages[1].spoonsPerWeek, 3);
 });
 
 test('plan texts are available in English', () => {
@@ -135,7 +138,7 @@ test('plan texts are available in English', () => {
       '0.75 spoons of fertiliser per litre when topping up',
     );
     assert.equal(fertiliserHint(plan('E', 5).stages[3]), '1 spoon of fertiliser per litre when topping up');
-    assert.equal(newCustomPlan('x').name, 'My plan');
+    assert.equal(newCustomPlan('x', 'standard').name, 'My plan');
   } finally {
     setLanguage('de');
   }

@@ -1,15 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
 import {
+  BluetoothState,
   connectToGarden,
   FoundGarden,
   GardenConnection,
+  hasBluetoothPermission,
   requestBluetoothPermission,
   scanForGardens,
   watchBluetoothState,
 } from './ble';
 import { connectToDemoGarden, DEMO_GARDEN_ID } from './demo';
+import { t } from './i18n';
 import {
   Bed,
   BED_START_EC,
@@ -41,6 +45,8 @@ import { scheduleReminder } from './reminder';
 
 const LAST_DEVICE_KEY = 'zweitbluete.lastDevice';
 const SCAN_HINT_AFTER_MS = 15000;
+// Android refuses more than five scan starts within 30 seconds.
+const SCAN_RETRY_AFTER_MS = 10000;
 const CALIBRATION_TIMEOUT_MS = 60000;
 
 export type Calibration = 'idle' | 'running' | 'done' | 'failed';
@@ -61,13 +67,15 @@ export type GardenState =
   | { phase: 'connecting'; name: string }
   | { phase: 'connected'; garden: Garden };
 
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+function describe(error: unknown): string {
+  return t('error', { message: error instanceof Error ? error.message : String(error) });
 }
 
 export function useGarden() {
-  const [bluetoothOn, setBluetoothOn] = useState(false);
-  const [permitted, setPermitted] = useState<boolean | null>(null);
+  const [bluetooth, setBluetooth] = useState<BluetoothState>('off');
+  const [permission, setPermission] = useState<boolean | null>(null);
+  const bluetoothOn = bluetooth === 'on';
+  const permitted = bluetooth === 'unauthorized' ? false : permission;
   const [state, setState] = useState<GardenState>({ phase: 'scanning', found: [] });
   const [error, setError] = useState<string | null>(null);
   const connection = useRef<GardenConnection | null>(null);
@@ -83,29 +91,60 @@ export function useGarden() {
     });
   }, []);
 
-  useEffect(() => watchBluetoothState(setBluetoothOn), []);
+  useEffect(() => watchBluetoothState(setBluetooth), []);
 
   useEffect(() => {
-    requestBluetoothPermission().then(setPermitted, () => setPermitted(false));
+    requestBluetoothPermission().then(setPermission, () => setPermission(false));
   }, []);
+
+  // The hint sends people to the settings; notice when they come back.
+  useEffect(() => {
+    if (permission !== false) {
+      return;
+    }
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active') {
+        hasBluetoothPermission().then(setPermission, () => {});
+      }
+    });
+    return () => subscription.remove();
+  }, [permission]);
 
   const scanning = state.phase === 'scanning';
   useEffect(() => {
     if (!scanning || !bluetoothOn || !permitted) {
       return;
     }
-    return scanForGardens(
-      (garden) =>
-        setState((current) =>
-          current.phase === 'scanning'
-            ? {
-                phase: 'scanning',
-                found: [...current.found.filter((other) => other.id !== garden.id), garden],
-              }
-            : current,
-        ),
-      (scanError) => setError(messageOf(scanError)),
-    );
+    const onFound = (garden: FoundGarden) =>
+      setState((current) => {
+        if (current.phase !== 'scanning') {
+          return current;
+        }
+        // Gardens report again and again; each keeps its place in the list.
+        const known = current.found.some((other) => other.id === garden.id);
+        return {
+          phase: 'scanning',
+          found: known
+            ? current.found.map((other) => (other.id === garden.id ? garden : other))
+            : [...current.found, garden],
+        };
+      });
+    // An error ends the scan, for example while location is switched off.
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const scan = () =>
+      scanForGardens(onFound, (scanError) => {
+        setError(describe(scanError));
+        clearTimeout(retry);
+        retry = setTimeout(() => {
+          setError(null);
+          stop = scan();
+        }, SCAN_RETRY_AFTER_MS);
+      });
+    let stop = scan();
+    return () => {
+      clearTimeout(retry);
+      stop();
+    };
   }, [scanning, bluetoothOn, permitted]);
 
   const connect = useCallback(async (found: FoundGarden) => {
@@ -175,7 +214,7 @@ export function useGarden() {
           () => setNutrientCalibration('done'),
           (resetError) => {
             setNutrientCalibration('failed');
-            setError(messageOf(resetError));
+            setError(describe(resetError));
           },
         );
       });
@@ -183,20 +222,24 @@ export function useGarden() {
       const link = connection.current;
       connection.current = null;
       link?.disconnect().catch(() => {});
-      setError(messageOf(connectError));
+      setError(describe(connectError));
       setState({ phase: 'scanning', found: [] });
     }
   }, []);
 
-  const disconnect = useCallback(async () => {
+  const connectedId = state.phase === 'connected' ? state.garden.id : null;
+  const disconnect = async () => {
     const link = connection.current;
     connection.current = null;
-    // Disconnecting on purpose should not reconnect straight away.
-    lastDeviceId.current = null;
-    AsyncStorage.removeItem(LAST_DEVICE_KEY);
+    // Disconnecting on purpose should not reconnect straight away. Leaving the
+    // demo says nothing about the real garden.
+    if (connectedId !== DEMO_GARDEN_ID) {
+      lastDeviceId.current = null;
+      AsyncStorage.removeItem(LAST_DEVICE_KEY);
+    }
     setState({ phase: 'scanning', found: [] });
     await link?.disconnect().catch(() => {});
-  }, []);
+  };
 
   // Writes a value and keeps what the device then reports. Returns whether the
   // device took it.
@@ -220,7 +263,7 @@ export function useGarden() {
       );
       return true;
     } catch (writeError) {
-      setError(messageOf(writeError));
+      setError(describe(writeError));
       return false;
     }
   };
@@ -250,7 +293,7 @@ export function useGarden() {
       await link.write(CHARACTERISTIC.fillCalibration, FILL_CALIBRATION_START);
     } catch (writeError) {
       setCalibration('failed');
-      setError(messageOf(writeError));
+      setError(describe(writeError));
     }
   }, []);
 
@@ -278,7 +321,7 @@ export function useGarden() {
     } catch (writeError) {
       nutrientCalibrating.current = false;
       setNutrientCalibration('failed');
-      setError(messageOf(writeError));
+      setError(describe(writeError));
     }
   }, []);
 
@@ -306,7 +349,7 @@ export function useGarden() {
         active ? encodeNutrientCalibration(BED_START_EC) : USER_NUTRIENT_RESET,
       );
     } catch (writeError) {
-      setError(messageOf(writeError));
+      setError(describe(writeError));
     }
   }, []);
 
