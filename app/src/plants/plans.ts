@@ -209,7 +209,7 @@ export function newCustomPlan(id: string): Plan {
 
 export const STAGE_LIMITS = {
   weeks: { min: 1, max: 52, step: 1 },
-  lightHours: { min: 0, max: 23, step: 1 },
+  lightHours: { min: 1, max: 23, step: 1 },
   spoonsPerWeek: { min: 0, max: 10, step: 0.5 },
   spoonsPerLitreRefill: { min: 0, max: 3, step: 0.25 },
 } as const;
