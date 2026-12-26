@@ -27,6 +27,8 @@ def span(row: dict[str, str], low: str, high: str) -> list[float]:
     return [number(row[low]), number(row[high])]
 
 
+# The CSV also lists red ranges. They cover everything outside green and yellow,
+# which is how the app rates a value, so they are left out.
 def sensor_stage(row: dict[str, str]) -> dict:
     return {
         "weeks": weeks(row["Woche"]),
@@ -35,10 +37,6 @@ def sensor_stage(row: dict[str, str]) -> dict:
             "target": number(row["EC-Soll"]),
             "green": span(row, "EC-Grün-Untergrenze", "EC-Grün-Obergrenze"),
             "yellow": [span(row, "EC-Gelb-Untergrenze", "EC-Gelb-Obergrenze")],
-            "red": [
-                span(row, "EC-Rot-Untergrenze1", "EC-Rot-Obergrenze1"),
-                span(row, "EC-Rot-Untergrenze2", "EC-Rot-Obergrenze2"),
-            ],
         },
         "waterPercent": {
             "target": number(row["Wasser Soll"]),
@@ -47,26 +45,14 @@ def sensor_stage(row: dict[str, str]) -> dict:
                 span(row, "Wasser-Gelb-Untergrenze", "Wasser-Gelb-Obergrenze"),
                 span(row, "Wasser-Gelb-Untergrenze2", "Wasser-Gelb-Obergrenze2"),
             ],
-            "red": [
-                span(row, "Wasser-Rot-Untergrenze1", "Wasser-Rot-Obergrenze1"),
-                span(row, "Wasser-Rot-Untergrenze2", "Wasser-Rot-Obergrenze2"),
-            ],
         },
         "temperatureCelsius": {
             "green": span(row, "Temperatur-Grün-Untergrenze", "Temperatur-Grün-Obergrenze"),
             "yellow": [span(row, "Temperatur-Gelb-Untergrenze", "Temperatur-Gelb-Obergrenze")],
-            "red": [
-                span(row, "Temperatur-Rot-Untergrenze1", "Temperatur-Rot-Obergrenze1"),
-                span(row, "Temperatur-Rot-Untergrenze2", "Temperatur-Rot-Obergrenze2"),
-            ],
         },
         "humidityPercent": {
             "green": span(row, "Feuchtigkeit-Grün-Untergrenze", "Feuchtigkeit-Grün-Obergrenze"),
             "yellow": [span(row, "Feuchtigkeit-Gelb-Untergrenze", "Feuchtigkeit-Gelb-Obergrenze")],
-            "red": [
-                span(row, "Feuchtigkeit-Rot-Untergrenze1", "Feuchtigkeit-Rot-Obergrenze1"),
-                span(row, "Feuchtigkeit-Rot-Untergrenze2", "Feuchtigkeit-Rot-Obergrenze2"),
-            ],
         },
     }
 
@@ -117,12 +103,8 @@ def grouped(path: Path, convert) -> dict[str, list[dict]]:
 
 def main() -> None:
     source = Path(sys.argv[1])
-    names = {}
-    for row in rows(source / "Pflanzenprogramme_Datenbank.csv"):
-        names[row["ID"].strip()] = row["Programm"].strip()
-
     output = {
-        "programs": [{"id": int(key), "name": name} for key, name in sorted(names.items(), key=lambda item: int(item[0]))],
+        "programs": sorted({int(row["ID"]) for row in rows(source / "Pflanzenprogramme_Datenbank.csv")}),
         "sensor": grouped(source / "Pflanzenprogramme_Datenbank.csv", sensor_stage),
         "seriesE": grouped(source / "Pflanzenprogramme_Datenbank_E.csv", simple_stage),
         "seriesS": grouped(source / "Pflanzenprogramme_Datenbank_S.csv", simple_stage),
