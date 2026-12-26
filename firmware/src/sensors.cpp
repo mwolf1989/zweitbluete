@@ -354,47 +354,28 @@ void airInit() {
 
 bool airHasError() { return airError; }
 
-float airTemperature() {
+static float airReading(bool temperature) {
   BusLock lock;
+  float value = NAN;
   if (airType == 2) {
-    float value = hidsTemperature();
-    if (isnan(value)) {
-      airError = true;
-      return -1.0f;
+    value = temperature ? hidsTemperature() : hidsHumidity();
+  } else if (!airError) {
+    uint32_t t = 0, h = 0;
+    bool tOk = false, hOk = false;
+    if (ensMeasure(t, h, tOk, hOk)) {
+      // Raw value is in 1/64 kelvin; the result has tenths of a degree.
+      if (temperature && tOk) value = float((int(t) * 10 + 32) / 64 - 2731) / 10.0f;
+      if (!temperature && hOk) value = float((h + 256) / 512);  // whole percent
     }
-    return value;
   }
-  if (airError) return -1.0f;
-  uint32_t t = 0, h = 0;
-  bool tOk = false, hOk = false;
-  if (!ensMeasure(t, h, tOk, hOk) || !tOk) {
-    airError = true;
-    return -1.0f;
-  }
-  // Raw value is in 1/64 kelvin; the result has tenths of a degree.
-  int tenths = (int(t) * 10 + 32) / 64;
-  return float(tenths - 2731) / 10.0f;
+  if (!isnan(value)) return value;
+  airError = true;
+  return -1.0f;
 }
 
-float airHumidity() {
-  BusLock lock;
-  if (airType == 2) {
-    float value = hidsHumidity();
-    if (isnan(value)) {
-      airError = true;
-      return -1.0f;
-    }
-    return value;
-  }
-  if (airError) return -1.0f;
-  uint32_t t = 0, h = 0;
-  bool tOk = false, hOk = false;
-  if (!ensMeasure(t, h, tOk, hOk) || !hOk) {
-    airError = true;
-    return -1.0f;
-  }
-  return float((h + 256) / 512);  // whole percent
-}
+float airTemperature() { return airReading(true); }
+
+float airHumidity() { return airReading(false); }
 
 // --- water level -----------------------------------------------------------
 

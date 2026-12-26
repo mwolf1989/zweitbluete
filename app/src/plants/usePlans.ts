@@ -1,8 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
-
 import { Series } from '../protocol';
 import { builtInPlans, Plan, planOf } from './plans';
+import { useStored } from './useStored';
 
 const STORAGE_KEY = 'zweitbluete.plans.v1';
 
@@ -18,22 +16,7 @@ const EMPTY: Stored = { customPlans: [], assignments: {} };
 export type PlanDevice = { id: string; series: Series };
 
 export function usePlans(device: PlanDevice | null) {
-  const [stored, setStored] = useState<Stored>(EMPTY);
-
-  useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY).then((text) => {
-      if (text) {
-        setStored({ ...EMPTY, ...JSON.parse(text) });
-      }
-    });
-  }, []);
-
-  const update = (change: (current: Stored) => Stored) =>
-    setStored((current) => {
-      const next = change(current);
-      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return next;
-    });
+  const [stored, update] = useStored(STORAGE_KEY, EMPTY);
 
   const deviceId = device?.id ?? '';
   const plans = [...builtInPlans(device?.series ?? 'standard'), ...stored.customPlans];
