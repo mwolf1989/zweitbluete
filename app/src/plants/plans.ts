@@ -39,7 +39,7 @@ export type Plan = {
 export type Level = 'green' | 'yellow' | 'red';
 
 type Span = number[];
-export type Ranges = { green: Span; yellow: Span[]; red: Span[] };
+export type Ranges = { green: Span; yellow: Span[] };
 
 type SimpleRow = {
   weeks: number[];
@@ -78,11 +78,11 @@ export function planOf(plans: Plan[], programId: number): Plan {
 
 export function builtInPlans(series: Series): Plan[] {
   const rows: Record<string, SimpleRow[]> = series === 'S' ? database.seriesS : database.seriesE;
-  return database.programs.map((program) => ({
-    key: builtInKey(program.id),
-    name: t(`program_${program.id}` as 'program_255'),
+  return database.programs.map((id) => ({
+    key: builtInKey(id),
+    name: t(`program_${id}` as 'program_255'),
     builtIn: true,
-    stages: rows[String(program.id)].map((row) => ({
+    stages: rows[String(id)].map((row) => ({
       weeks: row.weeks.length,
       phase: row.phase as Phase,
       lightHours: row.lightHours,

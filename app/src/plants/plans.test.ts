@@ -75,7 +75,7 @@ test('weeks since start', () => {
 });
 
 test('assess picks green, yellow, red', () => {
-  const ranges = { green: [18, 35], yellow: [[10, 18]], red: [[0, 10], [35, 45]] };
+  const ranges = { green: [18, 35], yellow: [[10, 18]] };
   assert.equal(assess(22, ranges), 'green');
   assert.equal(assess(16.4, ranges), 'yellow');
   assert.equal(assess(5, ranges), 'red');
