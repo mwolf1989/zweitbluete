@@ -5,9 +5,18 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { t } from './src/i18n';
 import { newCustomPlan, Plan, programIdOf } from './src/plants/plans';
-import { Bed, BED_START_EC, supportsUserNutrientCalibration } from './src/protocol';
+import { DEMO_GARDEN_ID } from './src/demo';
+import { FertiliserGarden } from './src/plants/fertiliserReminders';
+import {
+  availableReadings,
+  Bed,
+  BED_START_EC,
+  measuredEcOf,
+  supportsUserNutrientCalibration,
+} from './src/protocol';
+import { scheduleFertiliserReminders } from './src/reminder';
 import { podDraft, podNumber } from './src/plants/pods';
-import { usePlans } from './src/plants/usePlans';
+import { Plans, usePlans } from './src/plants/usePlans';
 import { usePods } from './src/plants/usePods';
 import { GardenScreen } from './src/screens/GardenScreen';
 import { PlanEditorScreen } from './src/screens/PlanEditorScreen';
@@ -33,6 +42,27 @@ function previous(route: Route): Route {
 
 function withBed(beds: [Bed, Bed], index: number, bed: Bed): [Bed, Bed] {
   return index === 0 ? [bed, beds[1]] : [beds[0], bed];
+}
+
+function fertiliserGarden(garden: Garden, plans: Plans): FertiliserGarden {
+  return {
+    id: garden.id,
+    name: garden.name,
+    measured:
+      measuredEcOf(garden.status, garden.sensorConfig) !== null &&
+      availableReadings(garden.status, garden.sensorConfig).water,
+    beds: garden.beds.flatMap((bed, index) =>
+      bed.startedAt
+        ? [
+            {
+              number: index + 1,
+              startedAt: bed.startedAt.getTime(),
+              plan: plans.planForBed(index, bed.programId),
+            },
+          ]
+        : [],
+    ),
+  };
 }
 
 export default function App() {
@@ -70,6 +100,17 @@ export default function App() {
   const device = garden ? { id: garden.id, series: garden.series } : null;
   const plans = usePlans(device);
   const pods = usePods(device);
+
+  // Compared as text, because the status brings a new garden every few seconds.
+  const toRemind =
+    garden && garden.id !== DEMO_GARDEN_ID ? JSON.stringify(fertiliserGarden(garden, plans)) : null;
+  useEffect(() => {
+    if (toRemind) {
+      scheduleFertiliserReminders(JSON.parse(toRemind)).catch((reminderError) =>
+        console.warn('Could not schedule the fertiliser reminders', reminderError),
+      );
+    }
+  }, [toRemind]);
 
   const goBack = () => setRoute(previous);
   // The back button and gesture of Android.

@@ -149,6 +149,12 @@ nach dem Garten zu sehen. Die App erfährt den Zustand des Gartens nur, solange
 sie verbunden ist; die Erinnerung richtet sich deshalb nach der Zeit und nicht
 nach dem Wasserstand.
 
+Dazu kommt für jeden Garten eine eigene Dünge-Erinnerung mit seinem Namen: um
+10 Uhr am ersten Morgen jeder Beet-Woche, in der der Plan Dünger vorsieht.
+Sie nennt die Menge aus dem Plan; misst der Garten Nährstoffe und Wasserstand,
+verweist sie stattdessen auf die Berechnung in der App. Geplant wird bei jeder
+Verbindung für die nächsten acht Wochen, unabhängig von den anderen Gärten.
+
 ## Stand
 
 | Funktion | Stand |
@@ -164,6 +170,7 @@ nach dem Wasserstand.
 | Pflanzplätze einzeln belegen, mit Notiz | eingebaut, noch nicht auf einem Telefon geprüft |
 | Empfehlungen zu Wasser und Licht | eingebaut |
 | Erinnerung nach einer Woche ohne Verbindung | eingebaut, noch nicht auf einem Gerät geprüft |
+| Dünge-Erinnerung pro Garten nach Plan | eingebaut, noch nicht auf einem Gerät geprüft |
 | Zuletzt verbundenen Garten automatisch wiederfinden | eingebaut, noch nicht auf einem Gerät geprüft |
 | Demo-Garten ohne Gerät | eingebaut |
 | Android | baut und läuft im Emulator mit dem Demo-Garten; mit einem echten Gerät noch nicht getestet |

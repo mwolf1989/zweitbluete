@@ -172,7 +172,8 @@ Kontaktdaten: eigener Name, Telefon und E-Mail. Anmeldedaten: keine.
 > offers every function of a real device with simulated values.
 >
 > There is no account, no login and no network access. Notifications are
-> local only (a reminder one week after the last connection). The links under
+> local only (a reminder one week after the last connection, and reminders to
+> fertilise according to each garden's plan). The links under
 > "Manufacturer's guides" open archived PDFs in the browser.
 
 Apple verlangt bei Apps für Zusatzgeräte häufig ein kurzes Video, das die App

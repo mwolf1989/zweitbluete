@@ -119,6 +119,12 @@ export function availableReadings(status: GardenStatus, config: SensorConfig): A
   return { air, water };
 }
 
+// Nutrient reading in µS/cm. A value of 0 means the probe is dry or missing.
+export function measuredEcOf(status: GardenStatus, config: SensorConfig): number | null {
+  const reading = status.userEc > 0 ? status.userEc : status.factoryEc;
+  return config.tds > 0 && reading > 0 ? reading : null;
+}
+
 export type LightSchedule = {
   startHour: number;
   startMinute: number;
