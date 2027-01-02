@@ -38,6 +38,7 @@ import {
   sensorBarOf,
   shiftedLightDuration,
   SNOOZE_SECONDS,
+  measuredEcOf,
   supportsFactoryNutrientCalibration,
   waterDistanceMm,
 } from '../protocol';
@@ -134,8 +135,8 @@ export function GardenScreen({
     return { plan, week, stage: recommendedStage(plan, week, garden.series), startedAt: bed.startedAt };
   });
   const growing = beds.filter((bed) => bed !== null);
-  // A nutrient value of 0 means the probe is dry or missing. Without it or
-  // without a water level the amounts per phase stand in for the advice.
+  // Without a nutrient reading or without a water level the amounts per phase
+  // stand in for the advice.
   const status = garden.status;
   const readings = availableReadings(status, garden.sensorConfig);
   const sensorBarMissing =
@@ -143,8 +144,7 @@ export function GardenScreen({
     garden.sensorConfig.waterLevel > 0 &&
     !readings.air &&
     !readings.water;
-  const ecReading = status.userEc > 0 ? status.userEc : status.factoryEc;
-  const measuredEc = garden.sensorConfig.tds > 0 && ecReading > 0 ? ecReading : null;
+  const measuredEc = measuredEcOf(status, garden.sensorConfig);
   // Without a sensor bar the nutrient probe only matters if it still reads.
   const showNutrient = garden.sensorConfig.tds > 0 && (!sensorBarMissing || measuredEc !== null);
   const showSensorCard = !sensorBarMissing || showNutrient;

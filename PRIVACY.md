@@ -30,8 +30,9 @@ Entwickler oder an Dritte.
 
 - **Bluetooth** (iOS und Android): nötig, um den Garten zu finden und zu
   steuern.
-- **Mitteilungen** (optional): für eine Erinnerung, die das Telefon selbst
-  eine Woche nach der letzten Verbindung anzeigt. Dafür wird nichts versendet.
+- **Mitteilungen** (optional): für Erinnerungen, die das Telefon selbst
+  anzeigt: eine Woche nach der letzten Verbindung und zum Düngen nach dem Plan
+  des Gartens. Dafür wird nichts versendet.
 
 ## Kontakt
 

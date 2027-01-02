@@ -209,6 +209,8 @@ const de = {
   // Reminder
   reminder_title: 'Dein Garten braucht einen Blick',
   reminder_body: 'Verbinde dich und schau nach Wasser, Dünger und Licht.',
+  fertiliser_reminder_title: '{name}: Zeit zum Düngen',
+  fertiliser_reminder_measured: 'Verbinde dich, dann berechnet die App die Menge aus dem Messwert.',
 };
 
 type Key = keyof typeof de;
@@ -409,6 +411,8 @@ const en: Record<Key, string> = {
 
   reminder_title: 'Your garden needs a look',
   reminder_body: 'Connect and check water, fertiliser and light.',
+  fertiliser_reminder_title: '{name}: time to fertilise',
+  fertiliser_reminder_measured: 'Connect and the app works out the amount from the reading.',
 };
 
 const texts: Record<Language, Record<Key, string>> = { de, en };
