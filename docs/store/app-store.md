@@ -124,6 +124,14 @@ smartgarten,simpleplant,indoor,garden,hydroponics,herbs,plants,grow,light,blueto
 Seit 1.2 trägt die App intern dieselbe Versionsnummer wie im App Store. Davor
 hießen die Store-Versionen 1.0 und 1.1, die Builds dazu 0.1.0 und 0.1.1.
 
+**1.5 (de)**
+
+Die App erinnert jetzt für jeden Garten ans Düngen, mit dem Namen des Gartens. Die Mitteilung kommt um 10 Uhr am ersten Morgen jeder Beet-Woche, in der der Plan Dünger vorsieht, und nennt die Menge. Misst der Garten Nährstoffe und Wasserstand, verweist sie auf die Berechnung in der App. Verbinde dich nach dem Update einmal mit jedem Garten und erlaube Mitteilungen. Bei jeder Verbindung plant die App die nächsten acht Wochen.
+
+**1.5 (en)**
+
+The app now reminds you to fertilise each garden, using the garden's name. The notification comes at 10 am on the first morning of every bed week in which the plan calls for fertiliser, and gives the amount. If the garden measures nutrients and water level, it points to the calculation in the app instead. After the update, connect to each garden once and allow notifications. On every connection the app plans the next eight weeks.
+
 **1.4 (de)**
 
 Die Lichtdauer lässt sich nicht mehr auf 0 stellen, denn der Garten versteht 0 als „immer an“. Vor dem Start eines Beets fragt die App, ob das Wasser im Tank frisch ist, damit der Nährstoffsensor richtig eingestellt bleibt. Bricht die Verbindung ab, während du einen Plan oder Pflanzplatz bearbeitest, bleiben deine Eingaben erhalten. Pausieren und Speichern beim Licht kommen sich nicht mehr in die Quere. Für die Modelle M und X stammen die empfohlenen Lichtstunden jetzt aus einer eigenen Tabelle.
